@@ -11,6 +11,17 @@ const CONFIG = {
     'Tue, Dec 29',
     'You pick the day',
   ],
+  dayIsoMap: {
+    'Sat, Dec 26': '2026-12-26',
+    'Sun, Dec 27': '2026-12-27',
+    'Tue, Dec 29': '2026-12-29',
+  },
+  times: [
+    '5:00 PM',
+    '6:30 PM',
+    '8:00 PM',
+    'Flexible',
+  ],
   nudgeMessages: [
     'Oops, too slow! Try tapping Yes instead ♥',
     'Nice try—the “No” button doesn’t want to be clicked!',
@@ -28,6 +39,8 @@ const state = {
   history: [],
   activities: new Set(CONFIG.activityOrder), // Dinner, Coffee, Night Walk all on by default
   day: CONFIG.days[0],
+  dayIso: '2026-12-26',
+  time: '6:30 PM',
   note: '',
   nudgeCount: 0,
   snowMode: 'soft', // 'soft' | 'heavy' | 'off'
@@ -215,13 +228,32 @@ function formatReadableDate(isoValue) {
   return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
 }
 
+function getDateTimeLabel() {
+  if (!state.time || state.time === 'Flexible') return state.day;
+  return `${state.day} · ${state.time}`;
+}
+
+function getCountdownLabel() {
+  if (!state.dayIso) return '';
+  const parts = state.dayIso.split('-').map(Number);
+  if (parts.length !== 3) return '';
+  const target = new Date(parts[0], parts[1] - 1, parts[2]);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+  if (diffDays === 0) return 'Our date is today! ♥';
+  if (diffDays === 1) return 'Tomorrow is our date! ♥';
+  if (diffDays > 1) return `${diffDays} days until our date ♥`;
+  return '';
+}
+
 function buildReplyText() {
   const ordered = getOrderedActivities();
   const planText = ordered.join(' → ');
   const toLine = state.partnerName ? `Hi ${state.partnerName}! ` : '';
   const nameLine = state.herName ? `\nFrom: ${state.herName}` : '';
   const noteLine = state.note ? `\nMessage: ${state.note}` : '';
-  return `${toLine}YES! I would love to go on a Christmas date with you! ♥\n\nPlan: ${planText}\nDate: ${state.day}${noteLine}${nameLine}`;
+  return `${toLine}YES! I would love to go on a Christmas date with you! ♥\n\nPlan: ${planText}\nWhen: ${getDateTimeLabel()}${noteLine}${nameLine}`;
 }
 
 function updateLiveCardPreview() {
@@ -235,7 +267,7 @@ function updateLiveCardPreview() {
   const planEl = $('#lcPlan');
   if (planEl) planEl.textContent = getOrderedActivities().join(' → ');
   const dateEl = $('#lcDate');
-  if (dateEl) dateEl.textContent = state.day;
+  if (dateEl) dateEl.textContent = getDateTimeLabel();
   const msgEl = $('#lcMessage');
   if (msgEl) {
     msgEl.textContent = state.note
@@ -266,6 +298,7 @@ function renderDayChips() {
     btn.textContent = label;
     btn.addEventListener('click', () => {
       state.day = label;
+      state.dayIso = CONFIG.dayIsoMap[label] || '';
       const custom = $('#customDateInput');
       if (custom) custom.value = '';
       syncDayChips();
@@ -279,6 +312,30 @@ function syncDayChips() {
     const active = c.textContent === state.day;
     c.classList.toggle('is-active', active);
     c.setAttribute('aria-checked', String(active));
+  });
+}
+
+function renderTimeChips() {
+  const wrap = $('#timeChips');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+
+  CONFIG.times.forEach((label) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip' + (state.time === label ? ' is-active' : '');
+    btn.setAttribute('role', 'radio');
+    btn.setAttribute('aria-checked', String(state.time === label));
+    btn.textContent = label;
+    btn.addEventListener('click', () => {
+      state.time = label;
+      $$('#timeChips .chip').forEach((c) => {
+        const active = c.textContent === state.time;
+        c.classList.toggle('is-active', active);
+        c.setAttribute('aria-checked', String(active));
+      });
+    });
+    wrap.appendChild(btn);
   });
 }
 
@@ -899,27 +956,99 @@ const skyCanvas = (() => {
   };
 })();
 
-/* ---------- Gentle Music-Box Chimes ---------- */
+/* ---------- Warmer Romantic Music Box (Melody + Soft Chords) ---------- */
 const musicBox = (() => {
   let ctx = null;
+  let master = null;
   let timer = null;
   let step = 0;
-  const notes = [523.25, 659.25, 783.99, 698.46, 659.25, 587.33, 523.25, 440.0, 523.25, 659.25, 880.0, 783.99, 659.25, 587.33, 523.25, 392.0];
+
+  // Dreamy F-major winter music-box melody (Hz)
+  const notes = [
+    523.25, 659.25, 783.99, 698.46,
+    659.25, 587.33, 523.25, 440.0,
+    523.25, 659.25, 880.0, 783.99,
+    659.25, 587.33, 523.25, 392.0,
+  ];
+  // Warm sustained chords played every 4 notes (Cmaj7 -> Am7 -> Fmaj7 -> G6 feel)
+  const chords = [
+    [261.63, 329.63, 392.0],
+    [220.0, 261.63, 329.63],
+    [174.61, 261.63, 329.63],
+    [196.0, 246.94, 293.66],
+  ];
+
+  function ensureMaster() {
+    if (!master && ctx) {
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(2200, ctx.currentTime);
+      master = ctx.createGain();
+      master.gain.setValueAtTime(0.85, ctx.currentTime);
+      lp.connect(master);
+      master.connect(ctx.destination);
+      master._input = lp;
+    }
+    return master?._input || ctx.destination;
+  }
 
   function chime(freq) {
     if (!ctx) return;
     const t = ctx.currentTime;
+    const dest = ensureMaster();
+
     const osc = ctx.createOscillator();
+    const bell = ctx.createOscillator();
     const g = ctx.createGain();
+    const bellG = ctx.createGain();
+
     osc.type = 'sine';
     osc.frequency.setValueAtTime(freq, t);
+    bell.type = 'triangle';
+    bell.frequency.setValueAtTime(freq * 2, t);
+    bellG.gain.setValueAtTime(0.14, t);
+
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.06, t + 0.03);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 2.3);
+    g.gain.exponentialRampToValueAtTime(0.065, t + 0.025);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 2.5);
+
     osc.connect(g);
-    g.connect(ctx.destination);
+    bell.connect(bellG);
+    bellG.connect(g);
+    g.connect(dest);
+
     osc.start(t);
-    osc.stop(t + 2.4);
+    bell.start(t);
+    osc.stop(t + 2.6);
+    bell.stop(t + 2.6);
+  }
+
+  function playChordPad(freqs) {
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const dest = ensureMaster();
+
+    freqs.forEach((f) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.018, t + 0.65);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 3.8);
+      osc.connect(g);
+      g.connect(dest);
+      osc.start(t);
+      osc.stop(t + 3.9);
+    });
+  }
+
+  function tick() {
+    if (step % 4 === 0) {
+      playChordPad(chords[(step / 4) % chords.length]);
+    }
+    chime(notes[step % notes.length]);
+    step++;
   }
 
   return {
@@ -928,8 +1057,8 @@ const musicBox = (() => {
       if (!AC) return false;
       if (!ctx) ctx = new AC();
       if (ctx.state === 'suspended') ctx.resume();
-      chime(notes[step++ % notes.length]);
-      timer = setInterval(() => chime(notes[step++ % notes.length]), 920);
+      tick();
+      timer = setInterval(tick, 900);
       return true;
     },
     stop() {
@@ -1003,7 +1132,7 @@ function renderCardCanvas() {
 
   ctx.fillStyle = pal.gold;
   ctx.font = '600 30px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText(`Date: ${state.day}`, w / 2, 376);
+  ctx.fillText(getDateTimeLabel(), w / 2, 376);
 
   const msgText = state.note || 'Can’t wait to spend Christmas with you!';
   ctx.fillStyle = '#fff7f2';
@@ -1111,6 +1240,7 @@ function sendCardOnInstagram() {
 /* ---------- Wire All Interactions ---------- */
 function initApp() {
   renderDayChips();
+  renderTimeChips();
   initScrollBackground();
 
   // Page 1: Ask her name first, then personalize every page
@@ -1268,9 +1398,10 @@ function initApp() {
     });
   });
 
-  // Page 4: Custom date picker input
+  // Page 5: Custom date picker input
   $('#customDateInput')?.addEventListener('change', (e) => {
     if (e.target.value) {
+      state.dayIso = e.target.value;
       state.day = formatReadableDate(e.target.value);
       syncDayChips();
       showToast(`Date set to ${state.day}`);
@@ -1324,14 +1455,21 @@ function initApp() {
   $('#finishBtn')?.addEventListener('click', () => {
     const ordered = getOrderedActivities();
     $('#doneActivities').textContent = ordered.join(' → ');
-    $('#doneDate').textContent = state.day;
+    $('#doneDate').textContent = getDateTimeLabel();
+
+    const countdownEl = $('#countdownPill');
+    const countdownText = getCountdownLabel();
+    if (countdownEl) {
+      countdownEl.textContent = countdownText;
+      countdownEl.hidden = !countdownText;
+    }
 
     const namePart = state.herName ? `, ${state.herName}` : '';
     const planPhrase = ordered.length === 3
       ? 'starting with Dinner, then Coffee, and ending with a Night Walk under the lights'
       : `enjoying ${ordered.join(' and ')}`;
     $('#goodNoteText').textContent =
-      `Thank you so much for saying yes${namePart}. I promise to make it a really warm, happy, and unforgettable evening—${planPhrase}. Keep smiling, stay warm, and I can’t wait to see you on ${state.day}! ♥`;
+      `Thank you so much for saying yes${namePart}. I promise to make it a really warm, happy, and unforgettable evening—${planPhrase}. Keep smiling, stay warm, and I can’t wait to see you on ${getDateTimeLabel()}! ♥`;
 
     goToScreen('screen-done');
   });
