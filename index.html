@@ -226,19 +226,17 @@
           <span>Tap the pink button to say Yes</span>
         </div>
 
-        <div class="btn-row">
+        <div class="btn-row ask-btn-row" id="askBtnRow">
           <button type="button" class="btn btn-yes btn-big" id="yesBtn">
             <span>Yes, I’d love to</span>
             <span class="heart-beat" aria-hidden="true">♥</span>
           </button>
-          <button type="button" class="btn btn-soft" id="nudgeBtn">
-            <span>Tell me more…</span>
+          <button type="button" class="btn btn-soft btn-no" id="noBtn">
+            <span>No</span>
           </button>
         </div>
 
-        <button type="button" class="link-gentle" id="laterBtn">
-          Maybe another time (no pressure at all)
-        </button>
+        <p class="tiny-play-note">Hint: The “No” button is a little shy today 😉</p>
       </div>
     </section>
 
@@ -366,17 +364,27 @@
           </div>
         </div>
 
+        <div class="wa-guide-box">
+          <span class="wa-guide-title">📲 One last little step!</span>
+          <p class="wa-guide-text">
+            Please <strong>save the card</strong> below and <strong>send it on WhatsApp</strong> to whoever sent you this QR code!
+          </p>
+        </div>
+
         <div class="btn-row">
-          <button type="button" class="btn btn-yes" id="saveCardBtn">
+          <button type="button" class="btn btn-yes btn-big" id="saveCardBtn">
             <span>Save Keepsake Card</span>
-            <span aria-hidden="true">♥</span>
+            <span aria-hidden="true">📥</span>
           </button>
-          <button type="button" class="btn btn-soft" id="copyReplyBtn">
-            <span>Copy Sweet Message</span>
-          </button>
+          <a href="#" class="btn btn-wa" id="whatsappBtn" target="_blank" rel="noopener noreferrer">
+            <span>Send on WhatsApp</span>
+            <span aria-hidden="true">💬</span>
+          </a>
         </div>
 
         <div class="sub-links">
+          <button type="button" class="link-gentle" id="copyReplyBtn">Copy Sweet Message</button>
+          <span aria-hidden="true">·</span>
           <button type="button" class="link-gentle" id="moreHeartsBtn">Replay Fireworks &amp; Arrow</button>
           <span aria-hidden="true">·</span>
           <button type="button" class="link-gentle" id="changeChoiceBtn">Change Date</button>

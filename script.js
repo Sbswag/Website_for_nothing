@@ -12,10 +12,10 @@ const CONFIG = {
     'You pick the day',
   ],
   nudgeMessages: [
-    'First we’ll have Dinner, then Coffee, and then a Night Walk under the lights…',
-    'I’ll make sure you have the warmest, happiest evening.',
-    'And you can pick whichever day works best for you on the next page. ♥',
-    'Take your time—I’m just really glad you’re here.',
+    'Oops, too slow! Try tapping Yes instead ♥',
+    'Nice try—the “No” button doesn’t want to be clicked!',
+    'Come on… Dinner → Coffee → Night Walk sounds pretty sweet!',
+    'Even the button knows you should say Yes 😉',
   ],
 };
 
@@ -148,6 +148,14 @@ function goToScreen(targetId, pushHistory = true) {
   // Crossfade background photo & romantic color wash for this page
   const bg = SCREEN_BG[targetId] || { photo: 'street', wash: '' };
   setBackground(bg.photo, bg.wash);
+
+  // Reset runaway No button whenever navigating away from Page 4
+  const noBtnReset = $('#noBtn');
+  if (noBtnReset && targetId !== 'screen-ask') {
+    noBtnReset.classList.remove('is-runaway');
+    noBtnReset.style.left = '';
+    noBtnReset.style.top = '';
+  }
 
   // Keep continuous firecrackers going while on the final completed screen
   if (typeof skyCanvas !== 'undefined') {
@@ -888,7 +896,7 @@ function saveKeepsakePNG() {
   a.download = 'our-christmas-date.png';
   a.href = c.toDataURL('image/png');
   a.click();
-  showToast('Keepsake saved! ♥');
+  showToast('Card saved! Now send it on WhatsApp ♥');
 }
 
 /* ---------- Wire All Interactions ---------- */
@@ -953,20 +961,74 @@ function initApp() {
     }
   });
 
-  // Page 4: Playful gentle nudge
+  // Page 4: Playful runaway "No" button (moves away whenever she tries to hover/tap/click it!)
   const yesBtn = $('#yesBtn');
-  $('#nudgeBtn')?.addEventListener('click', () => {
-    const rawMsg = CONFIG.nudgeMessages[Math.min(state.nudgeCount, CONFIG.nudgeMessages.length - 1)];
+  const noBtn = $('#noBtn');
+  let lastMoveAt = 0;
+
+  function moveNoButton(e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    const now = Date.now();
+    if (now - lastMoveAt < 120) return;
+    lastMoveAt = now;
+
+    if (!noBtn) return;
+    noBtn.classList.add('is-runaway');
+
+    const btnW = Math.max(96, noBtn.offsetWidth || 100);
+    const btnH = Math.max(46, noBtn.offsetHeight || 48);
+    const pad = 20;
+    const minX = pad;
+    const minY = Math.max(76, pad);
+    const maxX = Math.max(minX + 10, window.innerWidth - btnW - pad);
+    const maxY = Math.max(minY + 10, window.innerHeight - btnH - pad);
+
+    // Pick a spot away from the current pointer/Yes button
+    const yesRect = yesBtn?.getBoundingClientRect();
+    let nx = minX;
+    let ny = minY;
+    for (let tries = 0; tries < 14; tries++) {
+      nx = minX + Math.random() * (maxX - minX);
+      ny = minY + Math.random() * (maxY - minY);
+      const overlapsYes = yesRect &&
+        nx + btnW > yesRect.left - 18 &&
+        nx < yesRect.right + 18 &&
+        ny + btnH > yesRect.top - 18 &&
+        ny < yesRect.bottom + 18;
+      if (!overlapsYes) break;
+    }
+
+    noBtn.style.left = `${Math.round(nx)}px`;
+    noBtn.style.top = `${Math.round(ny)}px`;
+
+    const rawMsg = CONFIG.nudgeMessages[state.nudgeCount % CONFIG.nudgeMessages.length];
     $('#nudgeMsg').textContent = state.herName && state.nudgeCount === 0
       ? `${state.herName}, ${rawMsg.charAt(0).toLowerCase()}${rawMsg.slice(1)}`
       : rawMsg;
     state.nudgeCount++;
-    yesBtn.style.transform = `scale(${Math.min(1.12, 1 + state.nudgeCount * 0.035)})`;
-    skyCanvas.burstHearts(window.innerWidth / 2, window.innerHeight * 0.52, 18);
-  });
+
+    if (yesBtn) {
+      yesBtn.style.transform = `scale(${Math.min(1.18, 1 + state.nudgeCount * 0.035)})`;
+    }
+  }
+
+  noBtn?.addEventListener('pointerenter', moveNoButton);
+  noBtn?.addEventListener('mouseenter', moveNoButton);
+  noBtn?.addEventListener('touchstart', moveNoButton, { passive: false });
+  noBtn?.addEventListener('pointerdown', moveNoButton);
+  noBtn?.addEventListener('click', moveNoButton);
+  noBtn?.addEventListener('focus', moveNoButton);
 
   // Page 4: YES -> Fireworks + Cupid Arrow celebration -> go to Page 5
   yesBtn?.addEventListener('click', () => {
+    if (noBtn) {
+      noBtn.classList.remove('is-runaway');
+      noBtn.style.left = '';
+      noBtn.style.top = '';
+    }
     skyCanvas.celebrateYes();
     goToScreen('screen-choose');
     showToast('Yay! Now pick your date on this page ♥');
@@ -1036,8 +1098,13 @@ function initApp() {
     $('#goodNoteText').textContent =
       `Thank you so much for saying yes${namePart}. I promise to make it a really warm, happy, and unforgettable evening—${planPhrase}. Keep smiling, stay warm, and I can’t wait to see you on ${state.day}! ♥`;
 
+    const waBtn = $('#whatsappBtn');
+    if (waBtn) {
+      waBtn.href = `https://wa.me/?text=${encodeURIComponent(buildReplyText())}`;
+    }
+
     goToScreen('screen-done');
-    showToast('Thank you for saying yes! ♥');
+    showToast('Save the card & send it on WhatsApp! ♥');
   });
 
   // Page 5 actions
