@@ -22,6 +22,8 @@ const CONFIG = {
 /* ---------- App State ---------- */
 const state = {
   herName: '',
+  partnerName: '',
+  cardTheme: 'rose', // 'rose' | 'midnight' | 'burgundy'
   currentScreen: 'screen-name',
   history: [],
   activities: new Set(CONFIG.activityOrder), // Dinner, Coffee, Night Walk all on by default
@@ -33,13 +35,14 @@ const state = {
 };
 
 const SCREEN_META = {
-  'screen-name': { step: 1, total: 5, label: 'Page 1 of 5' },
-  'screen-welcome': { step: 2, total: 5, label: 'Page 2 of 5' },
-  'screen-plan-preview': { step: 3, total: 5, label: 'Page 3 of 5' },
-  'screen-ask': { step: 4, total: 5, label: 'Page 4 of 5' },
-  'screen-choose': { step: 5, total: 5, label: 'Page 5 of 5' },
-  'screen-done': { step: 5, total: 5, label: 'All Done ♥' },
-  'screen-later': { step: 4, total: 5, label: 'Thank You' },
+  'screen-name': { step: 1, total: 6, label: 'Page 1 of 6' },
+  'screen-welcome': { step: 2, total: 6, label: 'Page 2 of 6' },
+  'screen-plan-preview': { step: 3, total: 6, label: 'Page 3 of 6' },
+  'screen-ask': { step: 4, total: 6, label: 'Page 4 of 6' },
+  'screen-choose': { step: 5, total: 6, label: 'Page 5 of 6' },
+  'screen-card-builder': { step: 6, total: 6, label: 'Page 6 of 6' },
+  'screen-done': { step: 6, total: 6, label: 'All Done ♥' },
+  'screen-later': { step: 4, total: 6, label: 'Thank You' },
 };
 
 const $ = (sel, parent = document) => parent.querySelector(sel);
@@ -61,6 +64,7 @@ const SCREEN_BG = {
   'screen-plan-preview': { photo: 'dinner', wash: 'is-warm' },
   'screen-ask': { photo: 'walk', wash: 'is-golden' },
   'screen-choose': { photo: 'coffee', wash: 'is-warm' },
+  'screen-card-builder': { photo: 'walk', wash: 'is-golden' },
   'screen-done': { photo: 'street', wash: 'is-golden' },
   'screen-later': { photo: 'coffee', wash: '' },
 };
@@ -134,7 +138,7 @@ function goToScreen(targetId, pushHistory = true) {
   const backBtn = $('#topBackBtn');
   if (backBtn) backBtn.hidden = state.history.length === 0;
 
-  const meta = SCREEN_META[targetId] || { step: 1, total: 5, label: 'Page 1 of 5' };
+  const meta = SCREEN_META[targetId] || { step: 1, total: 6, label: 'Page 1 of 6' };
   const stepLabel = $('#stepLabel');
   if (stepLabel) stepLabel.textContent = meta.label;
 
@@ -215,9 +219,38 @@ function formatReadableDate(isoValue) {
 function buildReplyText() {
   const ordered = getOrderedActivities();
   const planText = ordered.join(' → ');
-  const nameLine = state.herName ? `From: ${state.herName}\n` : '';
-  const noteLine = state.note ? `\nNote: ${state.note}` : '';
-  return `YES! I would love to go on a Christmas date with you! ♥\n\n${nameLine}Plan: ${planText}\nDate: ${state.day}${noteLine}`;
+  const toLine = state.partnerName ? `Hi ${state.partnerName}! ` : '';
+  const nameLine = state.herName ? `\nFrom: ${state.herName}` : '';
+  const noteLine = state.note ? `\nMessage: ${state.note}` : '';
+  return `${toLine}YES! I would love to go on a Christmas date with you! ♥\n\nPlan: ${planText}\nDate: ${state.day}${noteLine}${nameLine}`;
+}
+
+function updateLiveCardPreview() {
+  const card = $('#liveCard');
+  if (card) {
+    card.classList.remove('theme-rose', 'theme-midnight', 'theme-burgundy');
+    card.classList.add(`theme-${state.cardTheme}`);
+  }
+  const toEl = $('#lcTo');
+  if (toEl) toEl.textContent = state.partnerName ? `To: ${state.partnerName} ♥` : 'For You ♥';
+  const planEl = $('#lcPlan');
+  if (planEl) planEl.textContent = getOrderedActivities().join(' → ');
+  const dateEl = $('#lcDate');
+  if (dateEl) dateEl.textContent = state.day;
+  const msgEl = $('#lcMessage');
+  if (msgEl) {
+    msgEl.textContent = state.note
+      ? `“${state.note}”`
+      : '“Can’t wait to spend Christmas with you!”';
+  }
+  const fromEl = $('#lcFrom');
+  if (fromEl) fromEl.textContent = state.herName ? `— ${state.herName} ♥` : '— With love ♥';
+
+  const waHref = `https://wa.me/?text=${encodeURIComponent(buildReplyText())}`;
+  const builderWa = $('#builderWaBtn');
+  if (builderWa) builderWa.href = waHref;
+  const doneWa = $('#whatsappBtn');
+  if (doneWa) doneWa.href = waHref;
 }
 
 /* ---------- Day Chips & Custom Calendar ---------- */
@@ -827,73 +860,103 @@ const musicBox = (() => {
   };
 })();
 
-/* ---------- Downloadable Keepsake Card PNG ---------- */
+/* ---------- Downloadable Romantic Keepsake Card PNG (Matches Selected Theme!) ---------- */
 function saveKeepsakePNG() {
   const w = 1080;
-  const h = 640;
+  const h = 720;
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
   const ctx = c.getContext('2d');
 
+  const palettes = {
+    rose: { c1: '#150c20', c2: '#2d1536', c3: '#180d22', glow: 'rgba(242, 150, 171, 0.34)', accent: '#ffdce5', gold: '#f7d9aa' },
+    midnight: { c1: '#081224', c2: '#13284a', c3: '#091529', glow: 'rgba(240, 207, 160, 0.28)', accent: '#f8e6c8', gold: '#f0cfa0' },
+    burgundy: { c1: '#1d0911', c2: '#421426', c3: '#1f0a13', glow: 'rgba(245, 180, 140, 0.30)', accent: '#ffd9c7', gold: '#f7d1a8' },
+  };
+  const pal = palettes[state.cardTheme] || palettes.rose;
+
   const bg = ctx.createLinearGradient(0, 0, w, h);
-  bg.addColorStop(0, '#140c1e');
-  bg.addColorStop(0.55, '#25142f');
-  bg.addColorStop(1, '#180e22');
+  bg.addColorStop(0, pal.c1);
+  bg.addColorStop(0.55, pal.c2);
+  bg.addColorStop(1, pal.c3);
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
 
-  const glow = ctx.createRadialGradient(w / 2, 120, 20, w / 2, 120, 520);
-  glow.addColorStop(0, 'rgba(242, 150, 171, 0.28)');
-  glow.addColorStop(1, 'rgba(242, 150, 171, 0)');
+  const glow = ctx.createRadialGradient(w / 2, 120, 20, w / 2, 120, 560);
+  glow.addColorStop(0, pal.glow);
+  glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, w, h);
 
-  ctx.strokeStyle = 'rgba(247, 217, 170, 0.48)';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = pal.gold;
+  ctx.globalAlpha = 0.55;
+  ctx.lineWidth = 2.5;
   ctx.strokeRect(36, 36, w - 72, h - 72);
-  ctx.setLineDash([8, 8]);
-  ctx.strokeStyle = 'rgba(255, 220, 229, 0.34)';
-  ctx.strokeRect(50, 50, w - 100, h - 100);
+  ctx.setLineDash([9, 9]);
+  ctx.strokeStyle = pal.accent;
+  ctx.globalAlpha = 0.38;
+  ctx.strokeRect(52, 52, w - 104, h - 104);
   ctx.setLineDash([]);
+  ctx.globalAlpha = 1;
 
-  for (let i = 0; i < 60; i++) {
-    ctx.fillStyle = `rgba(255, 240, 244, ${0.14 + Math.random() * 0.36})`;
+  for (let i = 0; i < 65; i++) {
+    ctx.fillStyle = `rgba(255, 244, 242, ${0.14 + Math.random() * 0.36})`;
     ctx.beginPath();
-    ctx.arc(64 + Math.random() * (w - 128), 64 + Math.random() * (h - 128), 1 + Math.random() * 2.5, 0, Math.PI * 2);
+    ctx.arc(68 + Math.random() * (w - 136), 68 + Math.random() * (h - 136), 1.2 + Math.random() * 2.5, 0, Math.PI * 2);
     ctx.fill();
   }
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#f7d9aa';
-  ctx.font = 'italic 46px "Great Vibes", "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('It’s a Christmas Date', w / 2, 154);
+
+  const toLabel = state.partnerName ? `TO: ${state.partnerName.toUpperCase()}   ♥` : 'FOR YOU   ♥';
+  ctx.fillStyle = pal.gold;
+  ctx.font = '700 22px "Quicksand", sans-serif';
+  ctx.fillText(toLabel, w / 2, 126);
 
   ctx.fillStyle = '#fff8f4';
-  ctx.font = 'italic 500 68px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('Our Evening Plan', w / 2, 240);
+  ctx.font = 'italic 500 72px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText('It’s a Christmas Date!', w / 2, 224);
 
-  ctx.fillStyle = '#ffdce5';
-  ctx.font = '700 30px "Quicksand", sans-serif';
-  ctx.fillText(getOrderedActivities().join('   →   '), w / 2, 336, w - 150);
+  ctx.fillStyle = pal.accent;
+  ctx.font = '700 32px "Quicksand", sans-serif';
+  ctx.fillText(getOrderedActivities().join('   →   '), w / 2, 314, w - 150);
 
-  ctx.fillStyle = '#f7d9aa';
-  ctx.font = '500 28px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText(`Date: ${state.day}`, w / 2, 412);
+  ctx.fillStyle = pal.gold;
+  ctx.font = '600 30px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText(`Date: ${state.day}`, w / 2, 376);
 
-  if (state.note) {
-    ctx.fillStyle = '#ecdde4';
-    ctx.font = 'italic 24px "Cormorant Garamond", Georgia, serif';
-    ctx.fillText(`“${state.note}”`, w / 2, 476, w - 180);
-  }
+  const msgText = state.note || 'Can’t wait to spend Christmas with you!';
+  ctx.fillStyle = '#fff7f2';
+  ctx.font = 'italic 32px "Cormorant Garamond", Georgia, serif';
+  const words = (`“${msgText}”`).split(' ');
+  const lines = [];
+  let line = '';
+  words.forEach((word) => {
+    const test = line ? `${line} ${word}` : word;
+    if (ctx.measureText(test).width > w - 210 && line) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = test;
+    }
+  });
+  if (line) lines.push(line);
+  lines.slice(0, 3).forEach((ln, idx) => {
+    ctx.fillText(ln, w / 2, 460 + idx * 42);
+  });
 
-  ctx.fillStyle = 'rgba(247, 217, 170, 0.78)';
-  ctx.font = '500 17px "Quicksand", sans-serif';
-  const savedTag = state.herName ? `Saved for ${state.herName}  ·  ` : '';
-  ctx.fillText(`${savedTag}Christmas 2026  ·  With warm lights & falling snow`, w / 2, 548);
+  ctx.fillStyle = pal.gold;
+  ctx.font = '600 24px "Quicksand", sans-serif';
+  const fromLabel = state.herName ? `— From ${state.herName}  ♥` : '— With love  ♥';
+  ctx.fillText(fromLabel, w / 2, 626);
+
+  ctx.fillStyle = 'rgba(255, 240, 232, 0.56)';
+  ctx.font = '500 15px "Quicksand", sans-serif';
+  ctx.fillText('Christmas 2026  ·  With warm lights & falling snow', w / 2, 662);
 
   const a = document.createElement('a');
-  a.download = 'our-christmas-date.png';
+  a.download = 'our-christmas-date-card.png';
   a.href = c.toDataURL('image/png');
   a.click();
   showToast('Card saved! Now send it on WhatsApp ♥');
@@ -1070,14 +1133,44 @@ function initApp() {
     }
   });
 
-  // Page 4: Note input
-  $('#sweetNoteInput')?.addEventListener('input', (e) => {
-    state.note = e.target.value.trim();
+  // Page 5 -> Page 6: Create Partner Card & Write Message
+  $('#goToCardBtn')?.addEventListener('click', () => {
+    updateLiveCardPreview();
+    goToScreen('screen-card-builder');
   });
 
-  // Page 5 -> Final Thank You & Good Note page
-  const sendAnswerBtn = $('#sendAnswerBtn');
-  sendAnswerBtn?.addEventListener('click', () => {
+  // Page 6: Partner Name, Message, Theme live updates
+  $('#partnerNameInput')?.addEventListener('input', (e) => {
+    state.partnerName = e.target.value.trim();
+    updateLiveCardPreview();
+  });
+
+  $('#sweetNoteInput')?.addEventListener('input', (e) => {
+    state.note = e.target.value.trim();
+    const countEl = $('#charCount');
+    if (countEl) countEl.textContent = `${e.target.value.length} / 180`;
+    updateLiveCardPreview();
+  });
+
+  $$('.theme-pill').forEach((pill) => {
+    pill.addEventListener('click', () => {
+      state.cardTheme = pill.dataset.theme;
+      $$('.theme-pill').forEach((p) => {
+        const active = p === pill;
+        p.classList.toggle('is-active', active);
+        p.setAttribute('aria-checked', String(active));
+      });
+      updateLiveCardPreview();
+    });
+  });
+
+  $('#builderSaveBtn')?.addEventListener('click', () => {
+    saveKeepsakePNG();
+    skyCanvas.burstHearts(window.innerWidth / 2, window.innerHeight * 0.45, 28);
+  });
+
+  // Page 6 -> Final Thank You & Good Note page
+  $('#finishBtn')?.addEventListener('click', () => {
     const ordered = getOrderedActivities();
     const orderedText = ordered.join(' → ');
     $('#doneActivities').textContent = orderedText;
@@ -1098,11 +1191,7 @@ function initApp() {
     $('#goodNoteText').textContent =
       `Thank you so much for saying yes${namePart}. I promise to make it a really warm, happy, and unforgettable evening—${planPhrase}. Keep smiling, stay warm, and I can’t wait to see you on ${state.day}! ♥`;
 
-    const waBtn = $('#whatsappBtn');
-    if (waBtn) {
-      waBtn.href = `https://wa.me/?text=${encodeURIComponent(buildReplyText())}`;
-    }
-
+    updateLiveCardPreview();
     goToScreen('screen-done');
     showToast('Save the card & send it on WhatsApp! ♥');
   });
@@ -1128,7 +1217,10 @@ function initApp() {
   $('#moreHeartsBtn')?.addEventListener('click', () => {
     skyCanvas.celebrateYes();
   });
-  $('#changeChoiceBtn')?.addEventListener('click', () => goToScreen('screen-choose'));
+  $('#changeChoiceBtn')?.addEventListener('click', () => {
+    updateLiveCardPreview();
+    goToScreen('screen-card-builder');
+  });
 }
 
 document.addEventListener('DOMContentLoaded', initApp);

@@ -919,6 +919,204 @@ a {
   color: #c8f7df;
 }
 
+/* ---------- Page 6: Create Your Partner Card Builder ---------- */
+
+.opt-text {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 0.84em;
+}
+
+.builder-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 20px;
+  align-items: stretch;
+  margin-bottom: 20px;
+}
+
+.builder-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.builder-controls .guided-block {
+  margin-bottom: 0;
+  padding: 14px 16px;
+}
+
+.sweet-textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 86px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 220, 229, 0.28);
+  background: rgba(20, 11, 29, 0.72);
+  color: var(--ivory);
+  font-size: 0.94rem;
+  line-height: 1.48;
+  font-family: var(--font-body);
+}
+
+.sweet-textarea::placeholder {
+  color: rgba(202, 178, 191, 0.72);
+}
+
+.sweet-textarea:focus {
+  outline: none;
+  border-color: var(--blush);
+  box-shadow: 0 0 0 3px rgba(242, 150, 171, 0.2);
+}
+
+.char-hint {
+  display: block;
+  text-align: right;
+  font-size: 0.74rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.theme-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.theme-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 220, 229, 0.26);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ivory);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.theme-pill.is-active {
+  border-color: var(--gold-bright);
+  background: rgba(247, 217, 170, 0.2);
+  color: var(--gold-bright);
+}
+
+.swatch {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+}
+
+.swatch-rose { background: linear-gradient(135deg, #2a1433, #f296ab); }
+.swatch-midnight { background: linear-gradient(135deg, #0b1830, #f0cfa0); }
+.swatch-burgundy { background: linear-gradient(135deg, #3a0f1f, #f5b48c); }
+
+.builder-preview-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+
+.preview-caption {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  text-align: center;
+}
+
+.live-card {
+  position: relative;
+  border-radius: 24px;
+  padding: 12px;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48);
+  transition: background 0.4s ease, border-color 0.4s ease;
+  border: 1.5px solid rgba(247, 217, 170, 0.55);
+}
+
+.live-card.theme-rose {
+  background:
+    radial-gradient(circle at 50% 8%, rgba(242, 150, 171, 0.34), transparent 60%),
+    linear-gradient(160deg, #160c21 0%, #2a1434 56%, #180d22 100%);
+}
+
+.live-card.theme-midnight {
+  background:
+    radial-gradient(circle at 50% 8%, rgba(240, 207, 160, 0.28), transparent 60%),
+    linear-gradient(160deg, #081224 0%, #112442 56%, #0a152a 100%);
+}
+
+.live-card.theme-burgundy {
+  background:
+    radial-gradient(circle at 50% 8%, rgba(245, 180, 140, 0.28), transparent 60%),
+    linear-gradient(160deg, #1d0911 0%, #3d1222 56%, #200a14 100%);
+}
+
+.live-card-inner {
+  padding: 24px 18px;
+  border-radius: 16px;
+  border: 1px dashed rgba(255, 224, 210, 0.42);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lc-to {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--gold-bright);
+}
+
+.lc-script {
+  margin: 0;
+  font-family: var(--font-script);
+  font-size: clamp(2rem, 3.2vw, 2.5rem);
+  line-height: 1.1;
+  color: #fff6f2;
+}
+
+.lc-plan {
+  margin: 2px 0 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--blush);
+}
+
+.lc-date {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--gold-bright);
+}
+
+.lc-message {
+  margin: 6px 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.18rem;
+  line-height: 1.4;
+  color: #fff8f5;
+  word-wrap: break-word;
+}
+
+.lc-from {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: rgba(255, 224, 210, 0.84);
+}
+
 .ask-btn-row {
   position: relative;
   min-height: 62px;
@@ -1105,6 +1303,16 @@ a {
 
 /* ---------- Mobile Responsive (Phones & Small Tablets) ---------- */
 
+@media (max-width: 780px) {
+  .builder-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .builder-preview-wrap {
+    order: -1;
+  }
+}
+
 @media (max-width: 720px) {
   .preview-strip {
     flex-direction: column;
@@ -1211,6 +1419,7 @@ a {
 
   .name-input,
   .sweet-input,
+  .sweet-textarea,
   .date-input {
     font-size: 16px; /* Prevents iOS Safari auto-zoom on focus */
   }
