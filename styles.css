@@ -1117,6 +1117,53 @@ a {
   color: rgba(255, 224, 210, 0.84);
 }
 
+.card--clean {
+  max-width: 580px;
+}
+
+.live-card--solo {
+  max-width: 460px;
+  margin: 4px auto 20px;
+}
+
+.simple-form {
+  max-width: 460px;
+  margin: 0 auto 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.theme-pills--center {
+  justify-content: center;
+}
+
+.simple-good-note {
+  max-width: 460px;
+  margin: 0 auto 20px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.32rem, 2.5vw, 1.62rem);
+  line-height: 1.5;
+  color: rgba(255, 246, 248, 0.95);
+}
+
+.simple-date-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 auto 26px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--gold-bright);
+}
+
+.dot-sep {
+  opacity: 0.6;
+}
+
 .ask-btn-row {
   position: relative;
   min-height: 62px;

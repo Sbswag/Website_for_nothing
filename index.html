@@ -320,96 +320,58 @@
     </section>
 
     <!-- =====================================================
-         PAGE 6: CREATE PARTNER MESSAGE CARD & SEND ON WHATSAPP
+         PAGE 6: SIMPLE CARD MAKER
          ===================================================== -->
     <section class="screen" id="screen-card-builder" aria-labelledby="builderTitle" hidden>
-      <div class="card card--wide">
-        <p class="script-top" id="builderEyebrow">Make it personal</p>
-        <h2 class="card-title" id="builderTitle">
-          Write a message &amp; create your <em>card</em>
-        </h2>
-        <p class="card-copy">
-          Write a sweet message for whoever sent you this QR code. Your card updates live—then save it and send it on WhatsApp!
-        </p>
+      <div class="card card--clean">
+        <p class="script-top" id="builderEyebrow">One last step</p>
+        <h2 class="card-title" id="builderTitle">Create your <em>card</em></h2>
 
-        <div class="builder-layout">
-          <!-- Left: Simple Message & Theme Controls -->
-          <div class="builder-controls">
-            <div class="guided-block">
-              <p class="instruction-line">
-                <span class="step-num">1</span>
-                <span>Partner’s name <span class="opt-text">(optional)</span>:</span>
-              </p>
-              <input
-                type="text"
-                id="partnerNameInput"
-                class="sweet-input"
-                maxlength="40"
-                placeholder="Type their name here…"
-                autocomplete="off"
-              />
-            </div>
-
-            <div class="guided-block">
-              <p class="instruction-line">
-                <span class="step-num">2</span>
-                <span>Write your sweet message:</span>
-              </p>
-              <textarea
-                id="sweetNoteInput"
-                class="sweet-textarea"
-                rows="3"
-                maxlength="180"
-                placeholder="Example: Yes! I can’t wait for our Christmas date with you! ♥"
-              ></textarea>
-              <span class="char-hint" id="charCount">0 / 180</span>
-            </div>
-
-            <div class="guided-block">
-              <p class="instruction-line">
-                <span class="step-num">3</span>
-                <span>Pick a card style:</span>
-              </p>
-              <div class="theme-pills" role="radiogroup" aria-label="Choose card color theme">
-                <button type="button" class="theme-pill is-active" data-theme="rose" aria-checked="true">
-                  <span class="swatch swatch-rose"></span>Rose Velvet
-                </button>
-                <button type="button" class="theme-pill" data-theme="midnight" aria-checked="false">
-                  <span class="swatch swatch-midnight"></span>Midnight Gold
-                </button>
-                <button type="button" class="theme-pill" data-theme="burgundy" aria-checked="false">
-                  <span class="swatch swatch-burgundy"></span>Warm Burgundy
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Right: Live Keepsake Card Preview -->
-          <div class="builder-preview-wrap">
-            <span class="preview-caption">Live Card Preview</span>
-            <div class="live-card theme-rose" id="liveCard">
-              <div class="live-card-inner">
-                <p class="lc-to" id="lcTo">For You ♥</p>
-                <p class="lc-script">It’s a Christmas Date!</p>
-                <p class="lc-plan" id="lcPlan">Dinner → Coffee → Night Walk</p>
-                <p class="lc-date" id="lcDate">Sat, Dec 26</p>
-                <p class="lc-message" id="lcMessage">“Can’t wait to spend Christmas with you!”</p>
-                <p class="lc-from" id="lcFrom">— With love ♥</p>
-              </div>
-            </div>
+        <div class="live-card theme-rose live-card--solo" id="liveCard">
+          <div class="live-card-inner">
+            <p class="lc-to" id="lcTo">For You ♥</p>
+            <p class="lc-script">It’s a Christmas Date!</p>
+            <p class="lc-plan" id="lcPlan">Dinner → Coffee → Night Walk</p>
+            <p class="lc-date" id="lcDate">Sat, Dec 26</p>
+            <p class="lc-message" id="lcMessage">“Can’t wait to spend Christmas with you!”</p>
+            <p class="lc-from" id="lcFrom">— With love ♥</p>
           </div>
         </div>
 
-        <div class="wa-guide-box">
-          <span class="wa-guide-title">📲 Save &amp; Send Your Card</span>
-          <p class="wa-guide-text">
-            Tap <strong>Create &amp; Save Card</strong> to download it, then tap <strong>Send on WhatsApp</strong> to send it to whoever shared this QR code!
-          </p>
+        <div class="simple-form">
+          <input
+            type="text"
+            id="partnerNameInput"
+            class="sweet-input"
+            maxlength="40"
+            placeholder="Partner’s name (optional)"
+            autocomplete="off"
+          />
+
+          <textarea
+            id="sweetNoteInput"
+            class="sweet-textarea"
+            rows="2"
+            maxlength="180"
+            placeholder="Write a short message for your card…"
+          ></textarea>
+
+          <div class="theme-pills theme-pills--center" role="radiogroup" aria-label="Choose card color theme">
+            <button type="button" class="theme-pill is-active" data-theme="rose" aria-checked="true">
+              <span class="swatch swatch-rose"></span>Rose
+            </button>
+            <button type="button" class="theme-pill" data-theme="midnight" aria-checked="false">
+              <span class="swatch swatch-midnight"></span>Midnight
+            </button>
+            <button type="button" class="theme-pill" data-theme="burgundy" aria-checked="false">
+              <span class="swatch swatch-burgundy"></span>Burgundy
+            </button>
+          </div>
         </div>
 
         <div class="btn-row">
           <button type="button" class="btn btn-yes btn-big" id="builderSaveBtn">
-            <span>Create &amp; Save Card</span>
+            <span>Save Card</span>
             <span aria-hidden="true">📥</span>
           </button>
           <a href="#" class="btn btn-wa" id="builderWaBtn" target="_blank" rel="noopener noreferrer">
@@ -418,66 +380,35 @@
           </a>
         </div>
 
-        <div class="sub-links">
-          <button type="button" class="link-gentle" id="finishBtn">Finish &amp; See Final Thank You Note →</button>
-        </div>
+        <button type="button" class="link-gentle" id="finishBtn">Continue to Thank You →</button>
       </div>
     </section>
 
     <!-- =====================================================
-         FINAL PAGE: THANK YOU & GOOD NOTE
+         FINAL PAGE: SIMPLE THANK YOU & GOOD NOTE
          ===================================================== -->
     <section class="screen" id="screen-done" aria-labelledby="doneTitle" hidden>
-      <div class="card">
+      <div class="card card--clean">
         <div class="floating-heart floating-heart--sm" aria-hidden="true">♥</div>
         <p class="script-top" id="doneEyebrow">Thank you so much</p>
         <h2 class="card-title card-title--lg" id="doneTitle">
           You just made my <em>whole Christmas!</em>
         </h2>
 
-        <p class="good-note" id="goodNoteText">
-          Thank you for saying yes. I promise to make it a really warm, happy, and unforgettable evening—full of good food, easy laughs, and zero rushing. Keep smiling, stay warm, and I can’t wait to see you! ♥
+        <p class="simple-good-note" id="goodNoteText">
+          Thank you for saying yes. I promise to make it a warm, happy, and unforgettable evening. Can’t wait to see you! ♥
         </p>
 
-        <div class="summary-box">
-          <div class="summary-item">
-            <span class="summary-label">Our Evening Plan</span>
-            <span class="summary-val" id="doneActivities">Dinner → Coffee → Night Walk</span>
-          </div>
-          <div class="summary-item">
-            <span class="summary-label">Date</span>
-            <span class="summary-val" id="doneDate">—</span>
-          </div>
-          <div class="summary-item" id="doneNoteWrap" hidden>
-            <span class="summary-label">Your Sweet Note</span>
-            <span class="summary-val summary-val--italic" id="doneNote">—</span>
-          </div>
-        </div>
-
-        <div class="wa-guide-box">
-          <span class="wa-guide-title">📲 One last little step!</span>
-          <p class="wa-guide-text">
-            Please <strong>save the card</strong> below and <strong>send it on WhatsApp</strong> to whoever sent you this QR code!
-          </p>
-        </div>
-
-        <div class="btn-row">
-          <button type="button" class="btn btn-yes btn-big" id="saveCardBtn">
-            <span>Save Keepsake Card</span>
-            <span aria-hidden="true">📥</span>
-          </button>
-          <a href="#" class="btn btn-wa" id="whatsappBtn" target="_blank" rel="noopener noreferrer">
-            <span>Send on WhatsApp</span>
-            <span aria-hidden="true">💬</span>
-          </a>
-        </div>
+        <p class="simple-date-line">
+          <span id="doneActivities">Dinner → Coffee → Night Walk</span>
+          <span class="dot-sep" aria-hidden="true">·</span>
+          <span id="doneDate">—</span>
+        </p>
 
         <div class="sub-links">
-          <button type="button" class="link-gentle" id="copyReplyBtn">Copy Sweet Message</button>
+          <button type="button" class="link-gentle" id="changeChoiceBtn">← Back to my card</button>
           <span aria-hidden="true">·</span>
-          <button type="button" class="link-gentle" id="moreHeartsBtn">Replay Fireworks &amp; Arrow</button>
-          <span aria-hidden="true">·</span>
-          <button type="button" class="link-gentle" id="changeChoiceBtn">Edit Card &amp; Date</button>
+          <button type="button" class="link-gentle" id="moreHeartsBtn">Replay fireworks</button>
         </div>
       </div>
     </section>

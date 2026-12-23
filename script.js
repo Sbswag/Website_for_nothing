@@ -1169,20 +1169,11 @@ function initApp() {
     skyCanvas.burstHearts(window.innerWidth / 2, window.innerHeight * 0.45, 28);
   });
 
-  // Page 6 -> Final Thank You & Good Note page
+  // Page 6 -> Final Simple Thank You & Good Note page (no WhatsApp/share clutter)
   $('#finishBtn')?.addEventListener('click', () => {
     const ordered = getOrderedActivities();
-    const orderedText = ordered.join(' → ');
-    $('#doneActivities').textContent = orderedText;
+    $('#doneActivities').textContent = ordered.join(' → ');
     $('#doneDate').textContent = state.day;
-
-    const noteWrap = $('#doneNoteWrap');
-    if (state.note) {
-      noteWrap.hidden = false;
-      $('#doneNote').textContent = `“${state.note}”`;
-    } else {
-      noteWrap.hidden = true;
-    }
 
     const namePart = state.herName ? `, ${state.herName}` : '';
     const planPhrase = ordered.length === 3
@@ -1191,9 +1182,7 @@ function initApp() {
     $('#goodNoteText').textContent =
       `Thank you so much for saying yes${namePart}. I promise to make it a really warm, happy, and unforgettable evening—${planPhrase}. Keep smiling, stay warm, and I can’t wait to see you on ${state.day}! ♥`;
 
-    updateLiveCardPreview();
     goToScreen('screen-done');
-    showToast('Save the card & send it on WhatsApp! ♥');
   });
 
   // Page 5 actions
