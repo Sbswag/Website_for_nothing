@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="A simple, romantic Christmas date invitation." />
+  <title>A Christmas Surprise For You ♥</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Quicksand:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Full-Screen Crossfading Winter Backgrounds (changes per page & on scroll) -->
+  <div class="bg-backdrop" id="bgBackdrop" aria-hidden="true">
+    <img src="assets/hero-winter-street.jpg" alt="" class="bg-photo is-active" data-bg="street" />
+    <img src="assets/cozy-fireplace.jpg" alt="" class="bg-photo" data-bg="dinner" />
+    <img src="assets/hot-cocoa.jpg" alt="" class="bg-photo" data-bg="coffee" />
+    <img src="assets/christmas-lights-walk.jpg" alt="" class="bg-photo" data-bg="walk" />
+    <div class="bg-wash" id="bgWash"></div>
+  </div>
+
+  <!-- Soft Falling Snow, Floating Hearts & Celebration Canvas -->
+  <canvas id="snowCanvas" class="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- Simple Minimal Header -->
+  <header class="topbar" role="banner">
+    <button type="button" class="back-btn" id="topBackBtn" hidden aria-label="Go back to previous page">
+      ← Back
+    </button>
+
+    <div class="step-tracker" id="stepTracker" aria-live="polite">
+      <span class="step-label" id="stepLabel">Page 1 of 5</span>
+      <div class="step-dots" aria-hidden="true">
+        <span class="sdot is-active"></span>
+        <span class="sdot"></span>
+        <span class="sdot"></span>
+        <span class="sdot"></span>
+        <span class="sdot"></span>
+      </div>
+    </div>
+
+    <div class="top-controls">
+      <button type="button" class="mini-pill" id="snowToggleBtn" aria-label="Change snowfall">
+        <span aria-hidden="true">❄</span>
+        <span id="snowLabel">Snow</span>
+      </button>
+      <button type="button" class="mini-pill" id="musicToggleBtn" aria-label="Turn music on or off" aria-pressed="false">
+        <span aria-hidden="true">♪</span>
+        <span id="musicLabel">Music</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <!-- =====================================================
+         PAGE 1: ASK HER NAME FIRST
+         ===================================================== -->
+    <section class="screen is-active" id="screen-name" aria-labelledby="nameTitle">
+      <div class="card card--name">
+        <div class="floating-heart" aria-hidden="true">♥</div>
+        <p class="script-top">Before we begin…</p>
+        <h1 class="hero-title name-title" id="nameTitle">
+          Hi! What’s your <em>name</em>?
+        </h1>
+        <p class="card-copy">
+          I made something sweet for you this Christmas. Tell me your name so I can write every page just for you.
+        </p>
+
+        <form id="nameForm" class="name-form" novalidate>
+          <label for="herNameInput" class="sr-only">Your name</label>
+          <input
+            type="text"
+            id="herNameInput"
+            class="name-input"
+            maxlength="40"
+            placeholder="Type your name here…"
+            autocomplete="given-name"
+            required
+          />
+          <p class="name-error" id="nameError" aria-live="polite"></p>
+
+          <div class="guide-tip">
+            <span class="tip-icon" aria-hidden="true">👇</span>
+            <span>Type your name above, then tap the pink button</span>
+          </div>
+
+          <button type="submit" class="btn btn-yes btn-big" id="startNameBtn">
+            <span>Continue</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PAGE 2: PERSONALIZED WELCOME
+         ===================================================== -->
+    <section class="screen" id="screen-welcome" aria-labelledby="welcomeTitle" hidden>
+      <div class="welcome-box">
+        <div class="floating-heart" aria-hidden="true">♥</div>
+        <p class="script-top" id="welcomeEyebrow">A little Christmas surprise</p>
+        <h2 class="hero-title" id="welcomeTitle">
+          Hi! I made this little page<br />
+          <em>just for you</em>.
+        </h2>
+        <p class="hero-copy" id="welcomeCopy">
+          There are only a few short pages here, and I wrote something sweet that I wanted to ask you this Christmas.
+        </p>
+
+        <div class="guide-tip">
+          <span class="tip-icon" aria-hidden="true">👇</span>
+          <span>Tap the pink button below to go to the next page</span>
+        </div>
+
+        <button type="button" class="btn btn-yes btn-big" data-go="screen-plan-preview">
+          <span>Open Next Page</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PAGE 2: THE NOTE & EVENING ORDER (DINNER → COFFEE → NIGHT WALK)
+         ===================================================== -->
+    <section class="screen" id="screen-plan-preview" aria-labelledby="noteTitle" hidden>
+      <div class="card card--wide">
+        <p class="script-top" id="previewEyebrow">From my heart</p>
+        <h2 class="card-title" id="noteTitle">
+          I kept dreaming about one <em>perfect</em> evening with you
+        </h2>
+        <p class="card-copy">
+          Instead of sending a boring text, I wanted to invite you properly. Here is the simple little evening I imagined—in order:
+        </p>
+
+        <!-- Exact order requested: 1. Dinner -> 2. Coffee -> 3. Night Walk -->
+        <div class="preview-strip">
+          <figure class="mini-polaroid">
+            <span class="order-badge">First</span>
+            <div class="mini-photo">
+              <img src="assets/cozy-fireplace.jpg" alt="Warm cozy dinner" />
+            </div>
+            <figcaption>
+              <strong>Dinner</strong>
+              <span>Good food &amp; warm laughs</span>
+            </figcaption>
+          </figure>
+
+          <span class="flow-arrow" aria-hidden="true">→</span>
+
+          <figure class="mini-polaroid">
+            <span class="order-badge">Second</span>
+            <div class="mini-photo">
+              <img src="assets/hot-cocoa.jpg" alt="Warm cups of coffee" />
+            </div>
+            <figcaption>
+              <strong>Coffee</strong>
+              <span>Warm cups &amp; easy talks</span>
+            </figcaption>
+          </figure>
+
+          <span class="flow-arrow" aria-hidden="true">→</span>
+
+          <figure class="mini-polaroid">
+            <span class="order-badge">Third</span>
+            <div class="mini-photo">
+              <img src="assets/christmas-lights-walk.jpg" alt="Night walk under lights" />
+            </div>
+            <figcaption>
+              <strong>Night Walk</strong>
+              <span>Under the twinkling lights</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="guide-tip">
+          <span class="tip-icon" aria-hidden="true">👇</span>
+          <span>Tap the button below when you’re ready to see my question</span>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-yes btn-big" data-go="screen-ask">
+            <span>See My Question</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PAGE 3: FIRST ASK TO SAY YES
+         ===================================================== -->
+    <section class="screen" id="screen-ask" aria-labelledby="askTitle" hidden>
+      <div class="fairy-garland" aria-hidden="true">
+        <svg viewBox="0 0 600 44" fill="none" preserveAspectRatio="none">
+          <path d="M0,12 Q150,42 300,16 T600,12" stroke="rgba(247,217,170,0.48)" stroke-width="1.5" />
+          <circle cx="62" cy="23" r="4" class="bulb bulb-1" />
+          <circle cx="145" cy="29" r="4.5" class="bulb bulb-2" />
+          <circle cx="225" cy="25" r="3.8" class="bulb bulb-3" />
+          <circle cx="305" cy="17" r="4.8" class="bulb bulb-1" />
+          <circle cx="385" cy="25" r="4" class="bulb bulb-2" />
+          <circle cx="468" cy="29" r="4.5" class="bulb bulb-3" />
+          <circle cx="540" cy="20" r="3.8" class="bulb bulb-1" />
+        </svg>
+      </div>
+
+      <div class="card">
+        <div class="floating-heart floating-heart--sm" aria-hidden="true">♥</div>
+        <p class="script-top" id="askEyebrow">One sweet question</p>
+        <h2 class="card-title card-title--lg" id="askTitle">
+          Will you go on a <em>Christmas date</em> with me?
+        </h2>
+        <p class="card-copy">
+          Say yes first—and on the next page, you can choose our date and what you’d love to include.
+        </p>
+
+        <p class="nudge-msg" id="nudgeMsg" aria-live="polite"></p>
+
+        <div class="guide-tip">
+          <span class="tip-icon" aria-hidden="true">👇</span>
+          <span>Tap the pink button to say Yes</span>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-yes btn-big" id="yesBtn">
+            <span>Yes, I’d love to</span>
+            <span class="heart-beat" aria-hidden="true">♥</span>
+          </button>
+          <button type="button" class="btn btn-soft" id="nudgeBtn">
+            <span>Tell me more…</span>
+          </button>
+        </div>
+
+        <button type="button" class="link-gentle" id="laterBtn">
+          Maybe another time (no pressure at all)
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PAGE 4: AFTER YES — PICK DINNER / COFFEE / NIGHT WALK & DATE
+         ===================================================== -->
+    <section class="screen" id="screen-choose" aria-labelledby="chooseTitle" hidden>
+      <div class="card card--wide">
+        <div class="yay-badge" id="yayBadge">Yay! You said Yes! ♥</div>
+        <p class="script-top" id="chooseEyebrow">Now let’s plan it together</p>
+        <h2 class="card-title" id="chooseTitle">
+          Pick what you want &amp; choose our <em>date</em>
+        </h2>
+
+        <!-- Step 1: Order is Dinner -> Coffee -> Night Walk -->
+        <div class="guided-block">
+          <p class="instruction-line">
+            <span class="step-num">1</span>
+            <span>All 3 are picked below in order. Tap any box if you want to turn it off or back on:</span>
+          </p>
+
+          <div class="activity-grid" role="group" aria-label="Choose dinner, coffee, or night walk">
+            <button type="button" class="activity-card is-selected" data-activity="Dinner" aria-pressed="true">
+              <div class="activity-thumb">
+                <img src="assets/cozy-fireplace.jpg" alt="Dinner together" />
+                <span class="order-chip">1st</span>
+                <span class="activity-check" aria-hidden="true">♥</span>
+              </div>
+              <span class="activity-name">Dinner</span>
+              <span class="activity-desc">Good food &amp; warm laughs</span>
+            </button>
+
+            <button type="button" class="activity-card is-selected" data-activity="Coffee" aria-pressed="true">
+              <div class="activity-thumb">
+                <img src="assets/hot-cocoa.jpg" alt="Coffee together" />
+                <span class="order-chip">2nd</span>
+                <span class="activity-check" aria-hidden="true">♥</span>
+              </div>
+              <span class="activity-name">Coffee</span>
+              <span class="activity-desc">Warm cups &amp; easy talks</span>
+            </button>
+
+            <button type="button" class="activity-card is-selected" data-activity="Night Walk" aria-pressed="true">
+              <div class="activity-thumb">
+                <img src="assets/christmas-lights-walk.jpg" alt="Night walk together" />
+                <span class="order-chip">3rd</span>
+                <span class="activity-check" aria-hidden="true">♥</span>
+              </div>
+              <span class="activity-name">Night Walk</span>
+              <span class="activity-desc">Slow walk under the lights</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Date Picker -->
+        <div class="guided-block">
+          <p class="instruction-line">
+            <span class="step-num">2</span>
+            <span>Tap a day below (or pick any date from the calendar):</span>
+          </p>
+          <div class="chip-row" id="dayChips" role="radiogroup" aria-label="Choose a day"></div>
+          <div class="custom-date-row">
+            <label for="customDateInput" class="small-label">Or pick any other date:</label>
+            <input type="date" id="customDateInput" class="date-input" min="2026-12-23" />
+          </div>
+        </div>
+
+        <!-- Step 3: Optional Note -->
+        <div class="guided-block">
+          <p class="instruction-line">
+            <span class="step-num">3</span>
+            <span>Optional: Write a short note or your favorite food/drink:</span>
+          </p>
+          <input
+            type="text"
+            id="sweetNoteInput"
+            class="sweet-input"
+            maxlength="140"
+            placeholder="Example: Yes! I’d love pasta for dinner…"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="guide-tip">
+          <span class="tip-icon" aria-hidden="true">👇</span>
+          <span>Tap the pink button below to confirm our date</span>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-yes btn-big" id="sendAnswerBtn">
+            <span id="sendBtnText">Confirm Our Date</span>
+            <span aria-hidden="true">♥</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         FINAL PAGE: THANK YOU & GOOD NOTE
+         ===================================================== -->
+    <section class="screen" id="screen-done" aria-labelledby="doneTitle" hidden>
+      <div class="card">
+        <div class="floating-heart floating-heart--sm" aria-hidden="true">♥</div>
+        <p class="script-top" id="doneEyebrow">Thank you so much</p>
+        <h2 class="card-title card-title--lg" id="doneTitle">
+          You just made my <em>whole Christmas!</em>
+        </h2>
+
+        <p class="good-note" id="goodNoteText">
+          Thank you for saying yes. I promise to make it a really warm, happy, and unforgettable evening—full of good food, easy laughs, and zero rushing. Keep smiling, stay warm, and I can’t wait to see you! ♥
+        </p>
+
+        <div class="summary-box">
+          <div class="summary-item">
+            <span class="summary-label">Our Evening Plan</span>
+            <span class="summary-val" id="doneActivities">Dinner → Coffee → Night Walk</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Date</span>
+            <span class="summary-val" id="doneDate">—</span>
+          </div>
+          <div class="summary-item" id="doneNoteWrap" hidden>
+            <span class="summary-label">Your Sweet Note</span>
+            <span class="summary-val summary-val--italic" id="doneNote">—</span>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-yes" id="saveCardBtn">
+            <span>Save Keepsake Card</span>
+            <span aria-hidden="true">♥</span>
+          </button>
+          <button type="button" class="btn btn-soft" id="copyReplyBtn">
+            <span>Copy Sweet Message</span>
+          </button>
+        </div>
+
+        <div class="sub-links">
+          <button type="button" class="link-gentle" id="moreHeartsBtn">Replay Fireworks &amp; Arrow</button>
+          <span aria-hidden="true">·</span>
+          <button type="button" class="link-gentle" id="changeChoiceBtn">Change Date</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         GENTLE "MAYBE ANOTHER TIME" SCREEN
+         ===================================================== -->
+    <section class="screen" id="screen-later" aria-labelledby="laterTitle" hidden>
+      <div class="card">
+        <p class="script-top">Always warmly</p>
+        <h2 class="card-title" id="laterTitle">Thank you for reading this!</h2>
+        <p class="card-copy">
+          No pressure at all—I truly mean it. Wishing you the happiest, warmest Christmas season filled with peace and smiles. Thank you for taking a moment to read what I made for you. ♥
+        </p>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-yes" data-go="screen-ask">
+            <span>Go Back to Question</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
