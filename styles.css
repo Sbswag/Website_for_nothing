@@ -84,21 +84,16 @@ a {
   height: 100%;
   object-fit: cover;
   object-position: center 44%;
-  filter: saturate(1.08) brightness(0.56) blur(1px);
+  filter: saturate(1.06) brightness(0.56);
   opacity: 0;
-  transform: scale(1.06) translate3d(0, var(--bg-py, 0px), 0);
-  transition: opacity 1.15s var(--ease-soft), transform 0.25s ease-out;
-  will-change: opacity, transform;
+  transform: translate3d(0, var(--bg-py, 0px), 0) scale(1.05);
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity;
+  backface-visibility: hidden;
 }
 
 .bg-photo.is-active {
   opacity: 1;
-  animation: gentleBreath 28s ease-in-out infinite alternate;
-}
-
-@keyframes gentleBreath {
-  from { transform: scale(1.05) translate3d(0, var(--bg-py, 0px), 0); }
-  to { transform: scale(1.12) translate3d(0, var(--bg-py, 0px), 0); }
 }
 
 .bg-wash {
@@ -275,11 +270,11 @@ a {
 @keyframes pageIn {
   from {
     opacity: 0;
-    transform: translateY(20px) scale(0.98);
+    transform: translate3d(0, 14px, 0) scale(0.985);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
@@ -422,9 +417,10 @@ a {
   box-shadow:
     0 30px 80px rgba(6, 2, 12, 0.62),
     0 0 38px rgba(242, 150, 171, 0.1);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   text-align: center;
+  transform: translateZ(0);
 }
 
 .card--wide {
@@ -1160,6 +1156,31 @@ a {
   color: var(--gold-bright);
 }
 
+.celebrate-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0 auto 18px;
+}
+
+.celebrate-btn {
+  padding: 13px 32px;
+  font-size: 1rem;
+  box-shadow: 0 12px 30px rgba(242, 150, 171, 0.38);
+}
+
+.celebrate-btn:active {
+  transform: scale(0.95);
+}
+
+.celebrate-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-style: italic;
+}
+
 .dot-sep {
   opacity: 0.6;
 }
@@ -1172,18 +1193,21 @@ a {
 .btn-no {
   position: relative;
   z-index: 30;
-  transition: left 0.22s var(--ease-soft), top 0.22s var(--ease-soft), transform 0.2s ease, background 0.2s ease;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s ease;
   user-select: none;
   touch-action: manipulation;
+  will-change: transform;
 }
 
 .btn-no.is-runaway {
   position: fixed;
+  left: 0;
+  top: 0;
   z-index: 60;
   margin: 0 !important;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-  background: rgba(34, 18, 44, 0.92);
-  border-color: rgba(255, 220, 229, 0.48);
+  background: rgba(34, 18, 44, 0.94);
+  border-color: rgba(255, 220, 229, 0.5);
 }
 
 .tiny-play-note {
@@ -1225,6 +1249,16 @@ a {
 
 .btn-wa:hover {
   box-shadow: 0 16px 38px rgba(55, 201, 120, 0.5);
+}
+
+.btn-ig {
+  color: #fff;
+  background: linear-gradient(135deg, #f58529 0%, #dd2a7b 52%, #8134af 100%);
+  box-shadow: 0 12px 30px rgba(221, 42, 123, 0.34);
+}
+
+.btn-ig:hover {
+  box-shadow: 0 16px 38px rgba(221, 42, 123, 0.5);
 }
 
 .good-note {

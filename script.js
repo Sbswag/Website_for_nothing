@@ -157,8 +157,7 @@ function goToScreen(targetId, pushHistory = true) {
   const noBtnReset = $('#noBtn');
   if (noBtnReset && targetId !== 'screen-ask') {
     noBtnReset.classList.remove('is-runaway');
-    noBtnReset.style.left = '';
-    noBtnReset.style.top = '';
+    noBtnReset.style.transform = '';
   }
 
   // Keep continuous firecrackers going while on the final completed screen
@@ -246,11 +245,10 @@ function updateLiveCardPreview() {
   const fromEl = $('#lcFrom');
   if (fromEl) fromEl.textContent = state.herName ? `— ${state.herName} ♥` : '— With love ♥';
 
-  const waHref = `https://wa.me/?text=${encodeURIComponent(buildReplyText())}`;
-  const builderWa = $('#builderWaBtn');
-  if (builderWa) builderWa.href = waHref;
-  const doneWa = $('#whatsappBtn');
-  if (doneWa) doneWa.href = waHref;
+  const waBtn = $('#builderWaBtn');
+  if (waBtn && waBtn.tagName === 'A') {
+    waBtn.href = '#';
+  }
 }
 
 /* ---------- Day Chips & Custom Calendar ---------- */
@@ -292,7 +290,7 @@ const skyCanvas = (() => {
 
   let w = 0;
   let h = 0;
-  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let dpr = Math.min(window.devicePixelRatio || 1, 1.75);
   let flakes = [];
   let ambientHearts = [];
   let bursts = [];
@@ -301,11 +299,31 @@ const skyCanvas = (() => {
   let drift = 0;
   let targetDrift = 0;
   let mode = 'soft';
+  let lastTime = performance.now();
+  const MAX_BURSTS = 110;
+
+  // Pre-rendered offscreen bokeh flake sprites (zero per-frame gradient allocation!)
+  function makeFlakeSprite(rgb) {
+    const s = 32;
+    const sc = document.createElement('canvas');
+    sc.width = s;
+    sc.height = s;
+    const gctx = sc.getContext('2d');
+    const grad = gctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    grad.addColorStop(0, `rgba(${rgb}, 1)`);
+    grad.addColorStop(0.45, `rgba(${rgb}, 0.55)`);
+    grad.addColorStop(1, `rgba(${rgb}, 0)`);
+    gctx.fillStyle = grad;
+    gctx.fillRect(0, 0, s, s);
+    return sc;
+  }
+  const whiteFlakeSprite = makeFlakeSprite('255, 248, 246');
+  const warmFlakeSprite = makeFlakeSprite('255, 224, 188');
 
   function resize() {
     w = window.innerWidth;
     h = window.innerHeight;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, 1.75);
     canvas.width = Math.floor(w * dpr);
     canvas.height = Math.floor(h * dpr);
     canvas.style.width = `${w}px`;
@@ -343,7 +361,7 @@ const skyCanvas = (() => {
   }
 
   function rebuildFlakes() {
-    const target = mode === 'off' ? 0 : Math.round((mode === 'heavy' ? 170 : 88) * Math.min(1.5, Math.max(0.7, (w * h) / (1280 * 720))));
+    const target = mode === 'off' ? 0 : Math.round((mode === 'heavy' ? 110 : 62) * Math.min(1.4, Math.max(0.7, (w * h) / (1280 * 720))));
     while (flakes.length < target) flakes.push(makeFlake(true));
     if (flakes.length > target) flakes.length = target;
     if (ambientHearts.length === 0) {
@@ -388,70 +406,78 @@ const skyCanvas = (() => {
     ctx.restore();
   }
 
-  function burstHearts(cx = w / 2, cy = h / 2, count = 64) {
+  function pushBurst(p) {
+    if (bursts.length >= MAX_BURSTS) {
+      bursts.shift();
+    }
+    bursts.push(p);
+  }
+
+  function burstHearts(cx = w / 2, cy = h / 2, count = 24) {
     const colors = ['#f58fa7', '#ffd6e0', '#f7d9aa', '#fff4ee', '#e36380'];
-    for (let i = 0; i < count; i++) {
+    const n = Math.min(count, 30);
+    for (let i = 0; i < n; i++) {
       const angle = Math.random() * Math.PI * 2;
-      const speed = 1.6 + Math.random() * 6.5;
-      bursts.push({
+      const speed = 1.4 + Math.random() * 4.8;
+      pushBurst({
         x: cx,
         y: cy,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 2.0,
-        gravity: 0.05 + Math.random() * 0.04,
-        drag: 0.978,
-        size: 6 + Math.random() * 11,
-        rot: (Math.random() - 0.5) * 0.8,
-        rotV: (Math.random() - 0.5) * 0.05,
-        alpha: 1,
-        decay: 0.0075 + Math.random() * 0.009,
+        vy: Math.sin(angle) * speed - 1.5,
+        gravity: 0.045 + Math.random() * 0.025,
+        drag: 0.98,
+        size: 6 + Math.random() * 9,
+        rot: (Math.random() - 0.5) * 0.6,
+        rotV: (Math.random() - 0.5) * 0.035,
+        alpha: 0.95,
+        decay: 0.011 + Math.random() * 0.008,
         color: colors[Math.floor(Math.random() * colors.length)],
-        isHeart: Math.random() > 0.34,
+        isHeart: Math.random() > 0.36,
       });
     }
   }
 
   function explodeFirework(x, y, colorScheme) {
-    const count = 48 + Math.floor(Math.random() * 24);
+    const count = 20 + Math.floor(Math.random() * 8);
     for (let i = 0; i < count; i++) {
       const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
-      const speed = 2.0 + Math.random() * 5.2;
-      bursts.push({
+      const speed = 1.8 + Math.random() * 4.0;
+      pushBurst({
         x,
         y,
+        px: x,
+        py: y,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
-        gravity: 0.055,
-        drag: 0.968,
-        size: 3.4 + Math.random() * 4.4,
+        gravity: 0.046,
+        drag: 0.972,
+        size: 3.4 + Math.random() * 3.6,
         rot: 0,
         rotV: 0,
-        alpha: 1,
-        decay: 0.011 + Math.random() * 0.01,
+        alpha: 0.95,
+        decay: 0.014 + Math.random() * 0.009,
         color: colorScheme[i % colorScheme.length],
-        isHeart: Math.random() > 0.84,
-        trail: [],
+        isHeart: Math.random() > 0.85,
+        streak: true,
       });
     }
-    // Bright flash ring core
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 6; i++) {
       const a = Math.random() * Math.PI * 2;
-      const sp = 0.6 + Math.random() * 2.1;
-      bursts.push({
+      const sp = 0.6 + Math.random() * 1.6;
+      pushBurst({
         x,
         y,
         vx: Math.cos(a) * sp,
         vy: Math.sin(a) * sp,
-        gravity: 0.02,
-        drag: 0.95,
-        size: 5 + Math.random() * 4,
+        gravity: 0.018,
+        drag: 0.955,
+        size: 4.5 + Math.random() * 2.8,
         rot: 0,
         rotV: 0,
-        alpha: 1,
-        decay: 0.022,
+        alpha: 0.9,
+        decay: 0.026,
         color: '#fff8ee',
         isHeart: false,
-        trail: [],
       });
     }
   }
@@ -517,14 +543,21 @@ const skyCanvas = (() => {
     ctx.translate(a.x, a.y);
     ctx.rotate(a.angle);
     ctx.scale(s, s);
-    ctx.globalAlpha = Math.max(0, alpha);
+    ctx.lineCap = 'round';
 
-    // Glowing shaft
-    ctx.shadowColor = '#ffe4a8';
-    ctx.shadowBlur = 16;
+    // Lightweight soft outer halo (replaces slow CPU shadowBlur!)
+    ctx.globalAlpha = Math.max(0, alpha * 0.28);
+    ctx.strokeStyle = '#ffe4a8';
+    ctx.lineWidth = 12;
+    ctx.beginPath();
+    ctx.moveTo(-64, 0);
+    ctx.lineTo(30, 0);
+    ctx.stroke();
+
+    // Crisp glowing shaft
+    ctx.globalAlpha = Math.max(0, alpha);
     ctx.strokeStyle = '#ffeed0';
     ctx.lineWidth = 4;
-    ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(-64, 0);
     ctx.lineTo(30, 0);
@@ -544,12 +577,16 @@ const skyCanvas = (() => {
     ctx.lineTo(-64, 10);
     ctx.stroke();
 
-    // Heart-shaped glowing arrowhead
+    // Heart-shaped arrowhead + subtle halo
     ctx.translate(36, 0);
     ctx.rotate(Math.PI / 2);
+    ctx.globalAlpha = Math.max(0, alpha * 0.3);
     ctx.fillStyle = '#ff7d9e';
-    ctx.shadowColor = '#ff7d9e';
-    ctx.shadowBlur = 18;
+    ctx.beginPath();
+    ctx.arc(0, -4, 18, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.globalAlpha = Math.max(0, alpha);
     ctx.beginPath();
     ctx.moveTo(0, 7);
     ctx.bezierCurveTo(-13, -3, -16, -15, -7, -17);
@@ -566,8 +603,53 @@ const skyCanvas = (() => {
   let yesBurstTimer = null;
   let yesStopTimer = null;
 
-  function celebrateYes(durationMs = 8000) {
-    // Clear any prior short celebration timer cleanly
+  function confettiShower(count = 28) {
+    const colors = ['#ff9eb5', '#ffd6e0', '#f7d9aa', '#fff4e6', '#ff85a7', '#ffe29f'];
+    const n = Math.min(count, 32);
+    for (let i = 0; i < n; i++) {
+      pushBurst({
+        x: w * (0.08 + Math.random() * 0.84),
+        y: -12 - Math.random() * 40,
+        vx: (Math.random() - 0.5) * 2.4,
+        vy: 1.8 + Math.random() * 2.8,
+        gravity: 0.04,
+        drag: 0.99,
+        size: 6 + Math.random() * 6,
+        rot: Math.random() * Math.PI,
+        rotV: (Math.random() - 0.5) * 0.08,
+        alpha: 0.95,
+        decay: 0.0065 + Math.random() * 0.004,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        isHeart: Math.random() > 0.42,
+      });
+    }
+  }
+
+  let celebrateStep = 0;
+  function triggerCelebrateClick() {
+    const modeIdx = celebrateStep % 4;
+    celebrateStep++;
+    if (modeIdx === 0) {
+      launchRocket(w * (0.22 + Math.random() * 0.25), h * (0.18 + Math.random() * 0.16));
+      setTimeout(() => launchRocket(w * (0.55 + Math.random() * 0.25), h * (0.2 + Math.random() * 0.16)), 220);
+      return 'Fireworks! 🎆';
+    }
+    if (modeIdx === 1) {
+      fireCupidArrow(Math.random() > 0.5);
+      burstHearts(w * 0.5, h * 0.44, 22);
+      return 'Cupid’s Arrow! 💘';
+    }
+    if (modeIdx === 2) {
+      confettiShower(28);
+      return 'Heart Confetti! ✨';
+    }
+    launchRocket(w * 0.24, h * 0.22);
+    setTimeout(() => launchRocket(w * 0.5, h * 0.18), 180);
+    setTimeout(() => launchRocket(w * 0.76, h * 0.24), 360);
+    return 'Grand Finale! 🌟';
+  }
+
+  function celebrateYes(durationMs = 7000) {
     if (yesBurstTimer) {
       clearInterval(yesBurstTimer);
       yesBurstTimer = null;
@@ -577,26 +659,20 @@ const skyCanvas = (() => {
       yesStopTimer = null;
     }
 
-    // Big opening burst right away
-    burstHearts(w * 0.5, h * 0.45, 78);
+    // Gentle, smooth opening celebration
+    burstHearts(w * 0.5, h * 0.45, 26);
     fireCupidArrow(true);
-    setTimeout(() => fireCupidArrow(false), 620);
-    launchFireworks(3);
+    launchFireworks(2);
 
-    // Keep launching firecrackers & Cupid arrows for ~8 seconds (5–10s)
+    // Calm rhythmic single firework every 1.65s for 7 seconds (smooth & not overwhelming)
     yesBurstTimer = setInterval(() => {
-      const count = Math.random() > 0.45 ? 2 : 1;
-      for (let i = 0; i < count; i++) {
-        setTimeout(() => {
-          const tx = w * (0.14 + Math.random() * 0.72);
-          const ty = h * (0.14 + Math.random() * 0.36);
-          launchRocket(tx, ty);
-        }, i * 220);
-      }
-      if (Math.random() > 0.52) {
+      const tx = w * (0.18 + Math.random() * 0.64);
+      const ty = h * (0.16 + Math.random() * 0.30);
+      launchRocket(tx, ty);
+      if (Math.random() > 0.72) {
         fireCupidArrow(Math.random() > 0.5);
       }
-    }, 680);
+    }, 1650);
 
     yesStopTimer = setTimeout(() => {
       clearInterval(yesBurstTimer);
@@ -607,20 +683,14 @@ const skyCanvas = (() => {
 
   function startContinuousFireworks() {
     if (fireworkLoopTimer) return;
-    celebrateYes();
+    fireCupidArrow(true);
+    launchRocket(w * 0.35, h * 0.24);
+    setTimeout(() => launchRocket(w * 0.68, h * 0.28), 650);
     fireworkLoopTimer = setInterval(() => {
-      const count = Math.random() > 0.45 ? 2 : 1;
-      for (let i = 0; i < count; i++) {
-        setTimeout(() => {
-          const tx = w * (0.14 + Math.random() * 0.72);
-          const ty = h * (0.14 + Math.random() * 0.36);
-          launchRocket(tx, ty);
-        }, i * 260);
-      }
-      if (Math.random() > 0.65) {
-        fireCupidArrow(Math.random() > 0.5);
-      }
-    }, 1350);
+      const tx = w * (0.18 + Math.random() * 0.64);
+      const ty = h * (0.16 + Math.random() * 0.32);
+      launchRocket(tx, ty);
+    }, 2600);
   }
 
   function stopContinuousFireworks() {
@@ -630,24 +700,29 @@ const skyCanvas = (() => {
     }
   }
 
-  function loop() {
+  function loop(now = performance.now()) {
+    // Delta-time normalized to 60fps for silky-even speed on 60Hz, 90Hz & 120Hz screens
+    const dt = Math.min(2.2, Math.max(0.25, (now - lastTime) / 16.667));
+    lastTime = now;
+
     ctx.clearRect(0, 0, w, h);
-    drift += (targetDrift - drift) * 0.04;
+    drift += (targetDrift - drift) * (1 - Math.pow(0.96, dt));
 
     for (let i = 0; i < ambientHearts.length; i++) {
       const ah = ambientHearts[i];
-      ah.phase += 0.01;
-      ah.y += ah.vy;
-      ah.x += Math.sin(ah.phase) * 0.3;
+      ah.phase += 0.01 * dt;
+      ah.y += ah.vy * dt;
+      ah.x += Math.sin(ah.phase) * 0.3 * dt;
       if (ah.y < -20) ambientHearts[i] = makeAmbientHeart(false);
       drawHeart(ah.x, ah.y, ah.size, ah.color, ah.alpha, Math.sin(ah.phase) * 0.2);
     }
 
+    // Fast sprite-based falling snow (zero per-frame gradient allocation!)
     for (let i = 0; i < flakes.length; i++) {
       const f = flakes[i];
-      f.phase += f.ps;
-      f.x += Math.sin(f.phase) * f.amp + drift * f.size * 0.22;
-      f.y += f.vy;
+      f.phase += f.ps * dt;
+      f.x += (Math.sin(f.phase) * f.amp + drift * f.size * 0.22) * dt;
+      f.y += f.vy * dt;
       if (f.y > h + 16) {
         flakes[i] = makeFlake(false);
         continue;
@@ -655,43 +730,44 @@ const skyCanvas = (() => {
       if (f.x > w + 18) f.x = -14;
       if (f.x < -18) f.x = w + 14;
 
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2);
-      const rgb = f.warm ? '255, 224, 188' : '255, 248, 246';
-      if (f.size > 3.2) {
-        const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.size);
-        g.addColorStop(0, `rgba(${rgb}, ${f.alpha})`);
-        g.addColorStop(1, `rgba(${rgb}, 0)`);
-        ctx.fillStyle = g;
+      if (f.size > 3.0) {
+        const d = f.size * 2.4;
+        ctx.globalAlpha = f.alpha;
+        ctx.drawImage(f.warm ? warmFlakeSprite : whiteFlakeSprite, f.x - d / 2, f.y - d / 2, d, d);
       } else {
-        ctx.fillStyle = `rgba(${rgb}, ${f.alpha})`;
+        ctx.globalAlpha = f.alpha;
+        ctx.fillStyle = f.warm ? '#ffe0bc' : '#fff8f6';
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2);
+        ctx.fill();
       }
-      ctx.fill();
     }
+    ctx.globalAlpha = 1;
 
     // Launching firework rockets
     for (let i = rockets.length - 1; i >= 0; i--) {
       const r = rockets[i];
       r.trail.push({ x: r.x, y: r.y });
-      if (r.trail.length > 12) r.trail.shift();
+      if (r.trail.length > 10) r.trail.shift();
 
       const dx = r.targetX - r.x;
       r.vx = dx * 0.04;
-      r.x += r.vx;
-      r.y += r.vy;
-      r.vy += 0.09;
+      r.x += r.vx * dt;
+      r.y += r.vy * dt;
+      r.vy += 0.09 * dt;
 
-      // Draw rocket streak
-      for (let j = 0; j < r.trail.length; j++) {
-        const pt = r.trail[j];
-        const ratio = (j + 1) / r.trail.length;
-        ctx.save();
-        ctx.globalAlpha = ratio * 0.85;
-        ctx.fillStyle = '#ffe5b4';
+      if (r.trail.length > 1) {
+        ctx.strokeStyle = '#ffe5b4';
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 3;
+        ctx.globalAlpha = 0.72;
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, 1.5 + ratio * 2.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        ctx.moveTo(r.trail[0].x, r.trail[0].y);
+        for (let j = 1; j < r.trail.length; j++) {
+          ctx.lineTo(r.trail[j].x, r.trail[j].y);
+        }
+        ctx.stroke();
+        ctx.globalAlpha = 1;
       }
 
       if (r.y <= r.targetY || r.vy >= -0.8) {
@@ -704,54 +780,53 @@ const skyCanvas = (() => {
     for (let i = arrows.length - 1; i >= 0; i--) {
       const a = arrows[i];
       if (!a.hit) {
-        a.x += a.vx;
-        a.y += a.vy;
-        a.remaining -= Math.hypot(a.vx, a.vy);
+        a.x += a.vx * dt;
+        a.y += a.vy * dt;
+        a.remaining -= Math.hypot(a.vx, a.vy) * dt;
         a.trail.push({ x: a.x, y: a.y });
-        if (a.trail.length > 18) a.trail.shift();
+        if (a.trail.length > 14) a.trail.shift();
 
-        // Emit subtle sparkle dust along arrow path
-        if (Math.random() > 0.35) {
-          bursts.push({
+        if (Math.random() > 0.45) {
+          pushBurst({
             x: a.x - Math.cos(a.angle) * 28,
             y: a.y - Math.sin(a.angle) * 28,
             vx: (Math.random() - 0.5) * 1.4,
             vy: (Math.random() - 0.5) * 1.4,
             gravity: 0.02,
             drag: 0.96,
-            size: 3 + Math.random() * 4,
+            size: 3 + Math.random() * 3.8,
             rot: 0,
             rotV: 0,
-            alpha: 0.95,
-            decay: 0.026,
+            alpha: 0.92,
+            decay: 0.028,
             color: Math.random() > 0.45 ? '#ffe7b3' : '#ff9eb5',
-            isHeart: Math.random() > 0.6,
-            trail: [],
+            isHeart: Math.random() > 0.62,
           });
         }
 
-        // Draw glowing golden tail behind arrow
-        for (let j = 0; j < a.trail.length; j++) {
-          const pt = a.trail[j];
-          const t = (j + 1) / a.trail.length;
-          ctx.save();
-          ctx.globalAlpha = t * 0.6;
-          ctx.fillStyle = '#ffe1a8';
+        if (a.trail.length > 1) {
+          ctx.strokeStyle = '#ffe1a8';
+          ctx.lineCap = 'round';
+          ctx.lineWidth = 5;
+          ctx.globalAlpha = 0.42;
           ctx.beginPath();
-          ctx.arc(pt.x, pt.y, 1.5 + t * 3.5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
+          ctx.moveTo(a.trail[0].x, a.trail[0].y);
+          for (let j = 1; j < a.trail.length; j++) {
+            ctx.lineTo(a.trail[j].x, a.trail[j].y);
+          }
+          ctx.stroke();
+          ctx.globalAlpha = 1;
         }
 
         drawCupidArrow(a, 1);
 
         if (a.remaining <= 0) {
           a.hit = true;
-          burstHearts(a.targetX, a.targetY, 54);
+          burstHearts(a.targetX, a.targetY, 42);
           explodeFirework(a.targetX, a.targetY, ['#ff85a7', '#ffd6e0', '#ffe6a7', '#ffffff']);
         }
       } else {
-        a.fadeTimer++;
+        a.fadeTimer += dt;
         const alpha = 1 - a.fadeTimer / 28;
         if (alpha <= 0) {
           arrows.splice(i, 1);
@@ -761,35 +836,37 @@ const skyCanvas = (() => {
       }
     }
 
+    // Fast burst particles with single-segment streak line (no nested save/restore!)
     for (let i = bursts.length - 1; i >= 0; i--) {
       const p = bursts[i];
-      if (p.trail) {
-        p.trail.push({ x: p.x, y: p.y });
-        if (p.trail.length > 5) p.trail.shift();
-        for (let j = 0; j < p.trail.length; j++) {
-          const pt = p.trail[j];
-          ctx.save();
-          ctx.globalAlpha = p.alpha * ((j + 1) / p.trail.length) * 0.45;
-          ctx.fillStyle = p.color;
-          ctx.beginPath();
-          ctx.arc(pt.x, pt.y, Math.max(1, p.size * 0.25), 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-      }
-      p.vx *= p.drag;
-      p.vy = p.vy * p.drag + p.gravity;
-      p.x += p.vx;
-      p.y += p.vy;
-      p.rot += p.rotV;
-      p.alpha -= p.decay;
+      p.px = p.x;
+      p.py = p.y;
+      const dragPow = Math.pow(p.drag, dt);
+      p.vx *= dragPow;
+      p.vy = p.vy * dragPow + p.gravity * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.rot += p.rotV * dt;
+      p.alpha -= p.decay * dt;
       if (p.alpha <= 0) {
         bursts.splice(i, 1);
         continue;
       }
+
+      if (p.streak && !p.isHeart) {
+        ctx.globalAlpha = p.alpha * 0.65;
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = Math.max(1.5, p.size * 0.55);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(p.px, p.py);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      }
       if (p.isHeart) drawHeart(p.x, p.y, p.size, p.color, p.alpha, p.rot);
       else drawStar(p.x, p.y, p.size * 0.55, p.color, p.alpha);
     }
+    ctx.globalAlpha = 1;
 
     requestAnimationFrame(loop);
   }
@@ -810,6 +887,8 @@ const skyCanvas = (() => {
     burstHearts,
     launchFireworks,
     fireCupidArrow,
+    confettiShower,
+    triggerCelebrateClick,
     celebrateYes,
     startContinuousFireworks,
     stopContinuousFireworks,
@@ -860,8 +939,8 @@ const musicBox = (() => {
   };
 })();
 
-/* ---------- Downloadable Romantic Keepsake Card PNG (Matches Selected Theme!) ---------- */
-function saveKeepsakePNG() {
+/* ---------- Generate Romantic Keepsake Card Canvas (Shared by Save & WhatsApp!) ---------- */
+function renderCardCanvas() {
   const w = 1080;
   const h = 720;
   const c = document.createElement('canvas');
@@ -900,10 +979,10 @@ function saveKeepsakePNG() {
   ctx.setLineDash([]);
   ctx.globalAlpha = 1;
 
-  for (let i = 0; i < 65; i++) {
-    ctx.fillStyle = `rgba(255, 244, 242, ${0.14 + Math.random() * 0.36})`;
+  for (let i = 0; i < 55; i++) {
+    ctx.fillStyle = `rgba(255, 244, 242, ${0.14 + Math.random() * 0.32})`;
     ctx.beginPath();
-    ctx.arc(68 + Math.random() * (w - 136), 68 + Math.random() * (h - 136), 1.2 + Math.random() * 2.5, 0, Math.PI * 2);
+    ctx.arc(68 + Math.random() * (w - 136), 68 + Math.random() * (h - 136), 1.2 + Math.random() * 2.4, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -955,11 +1034,78 @@ function saveKeepsakePNG() {
   ctx.font = '500 15px "Quicksand", sans-serif';
   ctx.fillText('Christmas 2026  ·  With warm lights & falling snow', w / 2, 662);
 
+  return c;
+}
+
+function getCardBlob() {
+  return new Promise((resolve) => {
+    renderCardCanvas().toBlob((blob) => resolve(blob), 'image/png');
+  });
+}
+
+function triggerCardDownload(blob) {
+  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.download = 'our-christmas-date-card.png';
-  a.href = c.toDataURL('image/png');
+  a.href = url;
   a.click();
-  showToast('Card saved! Now send it on WhatsApp ♥');
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+async function saveKeepsakePNG() {
+  const blob = await getCardBlob();
+  if (!blob) return;
+  triggerCardDownload(blob);
+  showToast('Card saved! ♥');
+}
+
+/* Directly creates the PNG card and shares/sends the IMAGE CARD to WhatsApp or Instagram */
+async function shareCardToApp(appName, webUrl) {
+  const blob = await getCardBlob();
+  if (!blob) {
+    showToast('Could not create card. Please try Save Card.');
+    return;
+  }
+
+  const file = new File([blob], 'our-christmas-date-card.png', { type: 'image/png' });
+
+  // Phones (iOS / Android): native Share Sheet attaches the actual PNG card image directly!
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      showToast('Card shared! ♥');
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+
+  // Laptops / desktop browsers: download the card + copy image + open WhatsApp Web or Instagram DM
+  triggerCardDownload(blob);
+  let copiedImage = false;
+  if (navigator.clipboard && window.ClipboardItem) {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      copiedImage = true;
+    } catch {
+      copiedImage = false;
+    }
+  }
+
+  window.open(webUrl, '_blank', 'noopener,noreferrer');
+  showToast(
+    copiedImage
+      ? `Card copied & saved! Press Ctrl+V in ${appName} to send the card ♥`
+      : `Card saved! Attach our-christmas-date-card.png in ${appName} ♥`
+  );
+}
+
+function sendCardOnWhatsApp() {
+  return shareCardToApp('WhatsApp', 'https://web.whatsapp.com/');
+}
+
+function sendCardOnInstagram() {
+  return shareCardToApp('Instagram', 'https://www.instagram.com/direct/inbox/');
 }
 
 /* ---------- Wire All Interactions ---------- */
@@ -1064,8 +1210,7 @@ function initApp() {
       if (!overlapsYes) break;
     }
 
-    noBtn.style.left = `${Math.round(nx)}px`;
-    noBtn.style.top = `${Math.round(ny)}px`;
+    noBtn.style.transform = `translate3d(${Math.round(nx)}px, ${Math.round(ny)}px, 0)`;
 
     const rawMsg = CONFIG.nudgeMessages[state.nudgeCount % CONFIG.nudgeMessages.length];
     $('#nudgeMsg').textContent = state.herName && state.nudgeCount === 0
@@ -1089,8 +1234,7 @@ function initApp() {
   yesBtn?.addEventListener('click', () => {
     if (noBtn) {
       noBtn.classList.remove('is-runaway');
-      noBtn.style.left = '';
-      noBtn.style.top = '';
+      noBtn.style.transform = '';
     }
     skyCanvas.celebrateYes();
     goToScreen('screen-choose');
@@ -1166,7 +1310,14 @@ function initApp() {
 
   $('#builderSaveBtn')?.addEventListener('click', () => {
     saveKeepsakePNG();
-    skyCanvas.burstHearts(window.innerWidth / 2, window.innerHeight * 0.45, 28);
+  });
+
+  $('#builderWaBtn')?.addEventListener('click', () => {
+    sendCardOnWhatsApp();
+  });
+
+  $('#builderIgBtn')?.addEventListener('click', () => {
+    sendCardOnInstagram();
   });
 
   // Page 6 -> Final Simple Thank You & Good Note page (no WhatsApp/share clutter)
@@ -1203,8 +1354,15 @@ function initApp() {
   });
 
   $('#saveCardBtn')?.addEventListener('click', saveKeepsakePNG);
-  $('#moreHeartsBtn')?.addEventListener('click', () => {
-    skyCanvas.celebrateYes();
+  $('#celebrateBtn')?.addEventListener('click', (e) => {
+    const label = skyCanvas.triggerCelebrateClick();
+    const hint = $('#celebrateHint');
+    if (hint) hint.textContent = `${label} — tap again for more!`;
+    const btn = e.currentTarget;
+    btn.animate(
+      [{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }],
+      { duration: 240, easing: 'ease-out' }
+    );
   });
   $('#changeChoiceBtn')?.addEventListener('click', () => {
     updateLiveCardPreview();
