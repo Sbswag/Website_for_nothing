@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="A little Christmas surprise made just for you — open to see what's inside ♥" />
-  <title>A Christmas Surprise For You ♥</title>
+  <meta name="description" content="A little Christmas surprise made just for you — open to see what's inside ✨" />
+  <title>A Christmas Surprise For You ✨</title>
 
   <!-- Rich WhatsApp / Instagram / Social Link Preview -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="A Christmas Surprise For You ♥" />
+  <meta property="og:title" content="A Christmas Surprise For You ✨" />
   <meta property="og:description" content="Someone made a little snowy Christmas invitation just for you. Tap to open!" />
   <meta property="og:url" content="https://website-for-nothing.vercel.app/" />
   <meta property="og:image" content="https://website-for-nothing.vercel.app/assets/hero-winter-street.jpg" />
   <meta property="og:image:width" content="1376" />
   <meta property="og:image:height" content="768" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="A Christmas Surprise For You ♥" />
+  <meta name="twitter:title" content="A Christmas Surprise For You ✨" />
   <meta name="twitter:description" content="Someone made a little snowy Christmas invitation just for you. Tap to open!" />
   <meta name="twitter:image" content="https://website-for-nothing.vercel.app/assets/hero-winter-street.jpg" />
   <meta name="theme-color" content="#1b1024" />
@@ -36,10 +36,33 @@
     <img src="assets/cozy-fireplace.jpg" alt="" class="bg-photo" data-bg="dinner" />
     <img src="assets/hot-cocoa.jpg" alt="" class="bg-photo" data-bg="coffee" />
     <img src="assets/christmas-lights-walk.jpg" alt="" class="bg-photo" data-bg="walk" />
+    <div class="aurora-layer"></div>
+    <div class="anime-rays"></div>
+    <div class="anime-moon">
+      <svg viewBox="0 0 120 120" width="96" height="96" fill="none">
+        <defs>
+          <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="rgba(255, 240, 200, 0.55)" />
+            <stop offset="55%" stop-color="rgba(255, 198, 218, 0.14)" />
+            <stop offset="100%" stop-color="rgba(255, 198, 218, 0)" />
+          </radialGradient>
+        </defs>
+        <circle cx="60" cy="60" r="58" fill="url(#moonGlow)" />
+        <path d="M68 28a26 26 0 1 0 18 45 21 21 0 1 1-18-45z" fill="rgba(255, 245, 224, 0.92)" />
+      </svg>
+    </div>
+    <div class="twinkle-field">
+      <span class="twinkle-star ts-1"></span>
+      <span class="twinkle-star ts-2"></span>
+      <span class="twinkle-star ts-3"></span>
+      <span class="twinkle-star ts-4"></span>
+      <span class="twinkle-star ts-5"></span>
+      <span class="twinkle-star ts-6"></span>
+    </div>
     <div class="bg-wash" id="bgWash"></div>
   </div>
 
-  <!-- Soft Falling Snow, Floating Hearts & Celebration Canvas -->
+  <!-- Soft Falling Snow, Twinkling Stars, Shooting Comets & Firecracker Canvas -->
   <canvas id="snowCanvas" class="snow-canvas" aria-hidden="true"></canvas>
 
   <!-- Simple Minimal Header -->
@@ -78,7 +101,19 @@
          ===================================================== -->
     <section class="screen is-active" id="screen-name" aria-labelledby="nameTitle">
       <div class="card card--name">
-        <div class="floating-heart" aria-hidden="true">♥</div>
+        <div class="sparkle-emblem" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="46" height="46" fill="none">
+            <path d="M24 2L27.8 18.2L44 24L27.8 29.8L24 46L20.2 29.8L4 24L20.2 18.2L24 2Z" fill="url(#starGrad1)" />
+            <path d="M37 7L38.3 11.7L43 13L38.3 14.3L37 19L35.7 14.3L31 13L35.7 11.7L37 7Z" fill="#ffeed0" opacity="0.9" />
+            <defs>
+              <linearGradient id="starGrad1" x1="4" y1="2" x2="44" y2="46">
+                <stop stop-color="#ffecc4" />
+                <stop offset="0.55" stop-color="#ffadc2" />
+                <stop offset="1" stop-color="#f7c978" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
         <p class="script-top">Before we begin…</p>
         <h1 class="hero-title name-title" id="nameTitle">
           Hi! What’s your <em>name</em>?
@@ -118,7 +153,19 @@
          ===================================================== -->
     <section class="screen" id="screen-welcome" aria-labelledby="welcomeTitle" hidden>
       <div class="welcome-box">
-        <div class="floating-heart" aria-hidden="true">♥</div>
+        <div class="sparkle-emblem" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="46" height="46" fill="none">
+            <path d="M24 2L27.8 18.2L44 24L27.8 29.8L24 46L20.2 29.8L4 24L20.2 18.2L24 2Z" fill="url(#starGrad2)" />
+            <path d="M11 33L12.1 36.9L16 38L12.1 39.1L11 43L9.9 39.1L6 38L9.9 36.9L11 33Z" fill="#ffd9e6" opacity="0.9" />
+            <defs>
+              <linearGradient id="starGrad2" x1="4" y1="2" x2="44" y2="46">
+                <stop stop-color="#ffeed0" />
+                <stop offset="0.5" stop-color="#f7b6c6" />
+                <stop offset="1" stop-color="#f7d9aa" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
         <p class="script-top" id="welcomeEyebrow">A little Christmas surprise</p>
         <h2 class="hero-title" id="welcomeTitle">
           Hi! I made this little page<br />
@@ -145,7 +192,7 @@
          ===================================================== -->
     <section class="screen" id="screen-plan-preview" aria-labelledby="noteTitle" hidden>
       <div class="card card--wide">
-        <p class="script-top" id="previewEyebrow">From my heart</p>
+        <p class="script-top" id="previewEyebrow">Just for you</p>
         <h2 class="card-title" id="noteTitle">
           I kept dreaming about one <em>perfect</em> evening with you
         </h2>
@@ -225,7 +272,18 @@
       </div>
 
       <div class="card">
-        <div class="floating-heart floating-heart--sm" aria-hidden="true">♥</div>
+        <div class="sparkle-emblem sparkle-emblem--sm" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="38" height="38" fill="none">
+            <path d="M24 2L27.8 18.2L44 24L27.8 29.8L24 46L20.2 29.8L4 24L20.2 18.2L24 2Z" fill="url(#starGrad3)" />
+            <defs>
+              <linearGradient id="starGrad3" x1="4" y1="2" x2="44" y2="46">
+                <stop stop-color="#ffe7b5" />
+                <stop offset="0.55" stop-color="#ff9eb5" />
+                <stop offset="1" stop-color="#fff4e0" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
         <p class="script-top" id="askEyebrow">One sweet question</p>
         <h2 class="card-title card-title--lg" id="askTitle">
           Will you go on a <em>Christmas date</em> with me?
@@ -244,7 +302,7 @@
         <div class="btn-row ask-btn-row" id="askBtnRow">
           <button type="button" class="btn btn-yes btn-big" id="yesBtn">
             <span>Yes, I’d love to</span>
-            <span class="heart-beat" aria-hidden="true">♥</span>
+            <span class="spark-icon" aria-hidden="true">🎆</span>
           </button>
           <button type="button" class="btn btn-soft btn-no" id="noBtn">
             <span>No</span>
@@ -260,7 +318,7 @@
          ===================================================== -->
     <section class="screen" id="screen-choose" aria-labelledby="chooseTitle" hidden>
       <div class="card card--wide">
-        <div class="yay-badge" id="yayBadge">Yay! You said Yes! ♥</div>
+        <div class="yay-badge" id="yayBadge">Yay! You said Yes! 🎆</div>
         <p class="script-top" id="chooseEyebrow">Now let’s plan it together</p>
         <h2 class="card-title" id="chooseTitle">
           Pick what you want &amp; choose our <em>date</em>
@@ -278,7 +336,7 @@
               <div class="activity-thumb">
                 <img src="assets/cozy-fireplace.jpg" alt="Dinner together" />
                 <span class="order-chip">1st</span>
-                <span class="activity-check" aria-hidden="true">♥</span>
+                <span class="activity-check" aria-hidden="true">✦</span>
               </div>
               <span class="activity-name">Dinner</span>
               <span class="activity-desc">Good food &amp; warm laughs</span>
@@ -288,7 +346,7 @@
               <div class="activity-thumb">
                 <img src="assets/hot-cocoa.jpg" alt="Coffee together" />
                 <span class="order-chip">2nd</span>
-                <span class="activity-check" aria-hidden="true">♥</span>
+                <span class="activity-check" aria-hidden="true">✦</span>
               </div>
               <span class="activity-name">Coffee</span>
               <span class="activity-desc">Warm cups &amp; easy talks</span>
@@ -298,7 +356,7 @@
               <div class="activity-thumb">
                 <img src="assets/christmas-lights-walk.jpg" alt="Night walk together" />
                 <span class="order-chip">3rd</span>
-                <span class="activity-check" aria-hidden="true">♥</span>
+                <span class="activity-check" aria-hidden="true">✦</span>
               </div>
               <span class="activity-name">Night Walk</span>
               <span class="activity-desc">Slow walk under the lights</span>
@@ -352,12 +410,12 @@
 
         <div class="live-card theme-rose live-card--solo" id="liveCard">
           <div class="live-card-inner">
-            <p class="lc-to" id="lcTo">For You ♥</p>
+            <p class="lc-to" id="lcTo">For You ✨</p>
             <p class="lc-script">It’s a Christmas Date!</p>
             <p class="lc-plan" id="lcPlan">Dinner → Coffee → Night Walk</p>
             <p class="lc-date" id="lcDate">Sat, Dec 26</p>
             <p class="lc-message" id="lcMessage">“Can’t wait to spend Christmas with you!”</p>
-            <p class="lc-from" id="lcFrom">— With love ♥</p>
+            <p class="lc-from" id="lcFrom">— Warmly ✨</p>
           </div>
         </div>
 
@@ -416,14 +474,26 @@
          ===================================================== -->
     <section class="screen" id="screen-done" aria-labelledby="doneTitle" hidden>
       <div class="card card--clean">
-        <div class="floating-heart floating-heart--sm" aria-hidden="true">♥</div>
+        <div class="sparkle-emblem sparkle-emblem--sm" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="40" height="40" fill="none">
+            <path d="M24 2L27.8 18.2L44 24L27.8 29.8L24 46L20.2 29.8L4 24L20.2 18.2L24 2Z" fill="url(#starGrad4)" />
+            <path d="M38 30L39.2 33.8L43 35L39.2 36.2L38 40L36.8 36.2L33 35L36.8 33.8L38 30Z" fill="#ffd9e6" />
+            <defs>
+              <linearGradient id="starGrad4" x1="4" y1="2" x2="44" y2="46">
+                <stop stop-color="#ffeed0" />
+                <stop offset="0.55" stop-color="#ff9eb5" />
+                <stop offset="1" stop-color="#ffe29f" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
         <p class="script-top" id="doneEyebrow">Thank you so much</p>
         <h2 class="card-title card-title--lg" id="doneTitle">
           You just made my <em>whole Christmas!</em>
         </h2>
 
         <p class="simple-good-note" id="goodNoteText">
-          Thank you for saying yes. I promise to make it a warm, happy, and unforgettable evening. Can’t wait to see you! ♥
+          Thank you for saying yes. I promise to make it a warm, happy, and unforgettable evening. Can’t wait to see you! ✨
         </p>
 
         <p class="countdown-pill" id="countdownPill" hidden></p>
@@ -456,7 +526,7 @@
         <p class="script-top">Always warmly</p>
         <h2 class="card-title" id="laterTitle">Thank you for reading this!</h2>
         <p class="card-copy">
-          No pressure at all—I truly mean it. Wishing you the happiest, warmest Christmas season filled with peace and smiles. Thank you for taking a moment to read what I made for you. ♥
+          No pressure at all—I truly mean it. Wishing you the happiest, warmest Christmas season filled with peace and smiles. Thank you for taking a moment to read what I made for you. ✨
         </p>
 
         <div class="btn-row">
